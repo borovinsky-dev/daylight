@@ -1,0 +1,7 @@
+include:
+  - path: services/identity-service/docker-compose.yml
+
+networks:
+  orderflow:
+    name: daylight
+    external: true
