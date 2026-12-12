@@ -19,7 +19,7 @@ async_session_factory = async_sessionmaker(
 )
 
 
-async def get_async_connection():
+async def get_async_session():
     async_session = async_session_factory()
     try:
         yield async_session
