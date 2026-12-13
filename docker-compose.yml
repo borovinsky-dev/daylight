@@ -1,5 +1,6 @@
 include:
   - path: services/identity-service/docker-compose.yml
+  - path: services/api-gateway/docker-compose.yml
 
 networks:
   orderflow:
