@@ -9,7 +9,8 @@ from app.core.config import settings
 
 engine: AsyncEngine = create_async_engine(
     settings.db_url,
-    echo=True,
+    # SQL-лог только при DEBUG: в проде он засоряет вывод и тормозит.
+    echo=settings.debug,
     pool_pre_ping=True,
 )
 

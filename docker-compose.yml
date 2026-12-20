@@ -1,8 +1,11 @@
 include:
   - path: services/identity-service/docker-compose.yml
   - path: services/api-gateway/docker-compose.yml
-
+  - path: infra/nginx/docker-compose.yml
+  - path: services/entertainment-service/docker-compose.yml
+  - path: services/news-service/docker-compose.yml
+  - path: services/calendar-service/docker-compose.yml
 networks:
-  orderflow:
+  daylight:
     name: daylight
     external: true

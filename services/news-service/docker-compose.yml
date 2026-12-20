@@ -1,0 +1,41 @@
+services:
+  news-database:
+    container_name: news_db
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASS}
+    ports:
+      - "5437:5432"
+    volumes:
+      - news_postgres_data:/var/lib/postgresql/data
+    networks:
+      - daylight
+
+  news-service:
+    container_name: news_backend
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8003:8000"
+    env_file:
+      - ./.env
+    environment:
+      DB_URL: postgresql+asyncpg://${DB_USER}:${DB_PASS}@news-database:5432/${DB_NAME}
+      CALENDAR_SERVICE_URL: http://calendar_backend:8000
+      IDENTITY_SERVICE_URL: http://identity_backend:8000
+    depends_on:
+      - news-database
+    networks:
+      - daylight
+    restart: unless-stopped
+
+volumes:
+  news_postgres_data:
+
+networks:
+  daylight:
+    external: true
+    name: daylight

@@ -1,0 +1,39 @@
+services:
+  entertainment-database:
+    container_name: entertainment_db
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASS}
+    ports:
+      - "5436:5432"
+    volumes:
+      - entertainment_postgres_data:/var/lib/postgresql/data
+    networks:
+      - daylight
+
+  entertainment-service:
+    container_name: entertainment_backend
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8002:8000"
+    env_file:
+      - ./.env
+    environment:
+      DB_URL: postgresql+asyncpg://${DB_USER}:${DB_PASS}@entertainment-database:5432/${DB_NAME}
+    depends_on:
+      - entertainment-database
+    networks:
+      - daylight
+    restart: unless-stopped
+
+volumes:
+  entertainment_postgres_data:
+
+networks:
+  daylight:
+    external: true
+    name: daylight

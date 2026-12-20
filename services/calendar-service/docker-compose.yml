@@ -1,0 +1,39 @@
+services:
+  calendar-database:
+    container_name: calendar_db
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASS}
+    ports:
+      - "5438:5432"
+    volumes:
+      - calendar_postgres_data:/var/lib/postgresql/data
+    networks:
+      - daylight
+
+  calendar-service:
+    container_name: calendar_backend
+    build:
+      context: .
+      dockerfile: Dockerfile
+    # Порт наружу не пробрасываем: сервис доступен только через API Gateway
+    # внутри сети daylight (иначе можно подделать X-User-Id).
+    env_file:
+      - ./.env
+    environment:
+      DB_URL: postgresql+asyncpg://${DB_USER}:${DB_PASS}@calendar-database:5432/${DB_NAME}
+    depends_on:
+      - calendar-database
+    networks:
+      - daylight
+    restart: unless-stopped
+
+volumes:
+  calendar_postgres_data:
+
+networks:
+  daylight:
+    external: true
+    name: daylight

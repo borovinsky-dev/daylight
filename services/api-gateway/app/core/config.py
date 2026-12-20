@@ -5,6 +5,7 @@ class Settings(BaseSettings):
     identity_service_url: str
     calendar_service_url: str
     news_service_url: str
+    entertainment_service_url: str
 
     jwt_secret_key: str
     jwt_algorithm: str

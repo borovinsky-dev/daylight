@@ -11,6 +11,7 @@ PUBLIC_PATHS = {
     "/api/auth/login",
     "/api/auth/refresh",
     "/api/auth/logout",
+    "/api/auth/interests",
 }
 
 

@@ -1,0 +1,16 @@
+services:
+  nginx:
+    container_name: daylight-nginx
+    build:
+      context: ../..
+      dockerfile: infra/nginx/Dockerfile
+    ports:
+      - "80:80"
+    networks:
+      - daylight
+    restart: unless-stopped
+
+networks:
+  daylight:
+    external: true
+    name: daylight

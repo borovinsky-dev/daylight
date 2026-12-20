@@ -1,0 +1,1155 @@
+{
+  "version": 1,
+  "language": "en",
+  "description": "One general weekly-reading interpretation for each of the 78 Rider-Waite-style Tarot cards. Interpretations are reflective prompts, not guaranteed predictions.",
+  "cards": [
+    {
+      "id": "ar00",
+      "image_id": "ar00.jpg",
+      "name": "The Fool",
+      "arcana": "major",
+      "meaning": "new beginnings, freedom, spontaneity",
+      "interpretation": "A fresh opportunity may be closer than you think. Stay curious and open to experience, but give important choices enough thought before taking a leap.",
+      "tags": [
+        "beginnings",
+        "freedom",
+        "curiosity",
+        "risk"
+      ]
+    },
+    {
+      "id": "ar01",
+      "image_id": "ar01.jpg",
+      "name": "The Magician",
+      "arcana": "major",
+      "meaning": "initiative, skill, focused action",
+      "interpretation": "You have more resources and ability than you may currently realize. Choose one meaningful goal and use your skills deliberately instead of waiting for the perfect moment.",
+      "tags": [
+        "initiative",
+        "skills",
+        "focus",
+        "creation"
+      ]
+    },
+    {
+      "id": "ar02",
+      "image_id": "ar02.jpg",
+      "name": "The High Priestess",
+      "arcana": "major",
+      "meaning": "intuition, patience, hidden knowledge",
+      "interpretation": "Not everything needs an immediate answer this week. Make room for quiet reflection, notice what feels unresolved, and avoid forcing a decision before you have enough clarity.",
+      "tags": [
+        "intuition",
+        "mystery",
+        "patience",
+        "reflection"
+      ]
+    },
+    {
+      "id": "ar03",
+      "image_id": "ar03.jpg",
+      "name": "The Empress",
+      "arcana": "major",
+      "meaning": "growth, care, creativity, abundance",
+      "interpretation": "Give attention to the people, ideas, and routines that help you grow. Progress may come through patience, creativity, and caring for what you have already started.",
+      "tags": [
+        "growth",
+        "creativity",
+        "nurturing",
+        "abundance"
+      ]
+    },
+    {
+      "id": "ar04",
+      "image_id": "ar04.jpg",
+      "name": "The Emperor",
+      "arcana": "major",
+      "meaning": "structure, responsibility, boundaries",
+      "interpretation": "A situation may benefit from clear decisions and a steadier plan. Take responsibility for what is yours to manage, while remembering that firmness does not require controlling everything.",
+      "tags": [
+        "structure",
+        "leadership",
+        "discipline",
+        "boundaries"
+      ]
+    },
+    {
+      "id": "ar05",
+      "image_id": "ar05.jpg",
+      "name": "The Hierophant",
+      "arcana": "major",
+      "meaning": "tradition, learning, shared values",
+      "interpretation": "Advice, study, or an established approach may help you find direction. Consider which rules and traditions genuinely support you, rather than following expectations automatically.",
+      "tags": [
+        "learning",
+        "tradition",
+        "guidance",
+        "values"
+      ]
+    },
+    {
+      "id": "ar06",
+      "image_id": "ar06.jpg",
+      "name": "The Lovers",
+      "arcana": "major",
+      "meaning": "connection, alignment, meaningful choices",
+      "interpretation": "Relationships and personal values may come into sharper focus. Make choices that reflect what matters to you, and seek honesty and mutual understanding in important connections.",
+      "tags": [
+        "relationships",
+        "choices",
+        "values",
+        "harmony"
+      ]
+    },
+    {
+      "id": "ar07",
+      "image_id": "ar07.jpg",
+      "name": "The Chariot",
+      "arcana": "major",
+      "meaning": "determination, momentum, self-control",
+      "interpretation": "You can make progress by choosing a direction and staying committed to it. Keep competing priorities in balance, and do not let impatience pull you away from your goal.",
+      "tags": [
+        "determination",
+        "momentum",
+        "discipline",
+        "direction"
+      ]
+    },
+    {
+      "id": "ar08",
+      "image_id": "ar08.jpg",
+      "name": "Strength",
+      "arcana": "major",
+      "meaning": "courage, compassion, inner resilience",
+      "interpretation": "A calm and patient response may be more powerful than force this week. Trust your ability to handle difficult moments with courage, kindness, and emotional steadiness.",
+      "tags": [
+        "courage",
+        "resilience",
+        "patience",
+        "compassion"
+      ]
+    },
+    {
+      "id": "ar09",
+      "image_id": "ar09.jpg",
+      "name": "The Hermit",
+      "arcana": "major",
+      "meaning": "solitude, reflection, inner guidance",
+      "interpretation": "You may benefit from stepping back from noise and outside expectations. Give yourself time to think carefully, and let reflection help you identify what deserves your attention next.",
+      "tags": [
+        "solitude",
+        "reflection",
+        "wisdom",
+        "clarity"
+      ]
+    },
+    {
+      "id": "ar10",
+      "image_id": "ar10.jpg",
+      "name": "Wheel of Fortune",
+      "arcana": "major",
+      "meaning": "change, cycles, turning points",
+      "interpretation": "Circumstances may shift in ways you cannot fully control. Stay flexible, recognize opportunities as they appear, and focus on how you respond rather than trying to predict every outcome.",
+      "tags": [
+        "change",
+        "cycles",
+        "opportunity",
+        "adaptability"
+      ]
+    },
+    {
+      "id": "ar11",
+      "image_id": "ar11.jpg",
+      "name": "Justice",
+      "arcana": "major",
+      "meaning": "fairness, truth, accountability",
+      "interpretation": "A situation may call for an honest look at facts, choices, and consequences. Be fair to others and to yourself, and make decisions you can stand behind later.",
+      "tags": [
+        "truth",
+        "fairness",
+        "accountability",
+        "decisions"
+      ]
+    },
+    {
+      "id": "ar12",
+      "image_id": "ar12.jpg",
+      "name": "The Hanged Man",
+      "arcana": "major",
+      "meaning": "pause, surrender, new perspective",
+      "interpretation": "Moving forward may require a pause rather than more effort. Try looking at a familiar problem from another angle, and release an approach that is no longer helping you.",
+      "tags": [
+        "pause",
+        "perspective",
+        "letting-go",
+        "patience"
+      ]
+    },
+    {
+      "id": "ar13",
+      "image_id": "ar13.jpg",
+      "name": "Death",
+      "arcana": "major",
+      "meaning": "endings, transformation, renewal",
+      "interpretation": "An old phase or habit may be ready to give way to something new. Allow necessary changes to happen, even if the transition feels uncomfortable, and make room for renewal.",
+      "tags": [
+        "transformation",
+        "endings",
+        "renewal",
+        "release"
+      ]
+    },
+    {
+      "id": "ar14",
+      "image_id": "ar14.jpg",
+      "name": "Temperance",
+      "arcana": "major",
+      "meaning": "balance, moderation, integration",
+      "interpretation": "A balanced approach can help different parts of your life work together. Avoid extremes, give things time to settle, and look for a practical middle ground where possible.",
+      "tags": [
+        "balance",
+        "moderation",
+        "healing",
+        "integration"
+      ]
+    },
+    {
+      "id": "ar15",
+      "image_id": "ar15.jpg",
+      "name": "The Devil",
+      "arcana": "major",
+      "meaning": "attachment, temptation, limiting patterns",
+      "interpretation": "Notice where a habit, fear, or expectation may be limiting your choices. Awareness is the first step toward reclaiming your freedom; approach yourself with honesty rather than judgment.",
+      "tags": [
+        "attachment",
+        "patterns",
+        "temptation",
+        "freedom"
+      ]
+    },
+    {
+      "id": "ar16",
+      "image_id": "ar16.jpg",
+      "name": "The Tower",
+      "arcana": "major",
+      "meaning": "disruption, revelation, necessary change",
+      "interpretation": "An unexpected realization or change may challenge what seemed stable. Focus on what is true and what can be rebuilt, rather than trying to preserve something that no longer works.",
+      "tags": [
+        "disruption",
+        "truth",
+        "revelation",
+        "rebuilding"
+      ]
+    },
+    {
+      "id": "ar17",
+      "image_id": "ar17.jpg",
+      "name": "The Star",
+      "arcana": "major",
+      "meaning": "hope, renewal, inspiration",
+      "interpretation": "Give yourself permission to recover your sense of possibility. Small acts of trust, creativity, and care can help you reconnect with a direction that feels meaningful.",
+      "tags": [
+        "hope",
+        "renewal",
+        "inspiration",
+        "healing"
+      ]
+    },
+    {
+      "id": "ar18",
+      "image_id": "ar18.jpg",
+      "name": "The Moon",
+      "arcana": "major",
+      "meaning": "uncertainty, imagination, emotional awareness",
+      "interpretation": "Some details may remain unclear, so avoid treating every worry as a fact. Pay attention to emotions and intuition while checking assumptions before making important decisions.",
+      "tags": [
+        "uncertainty",
+        "intuition",
+        "dreams",
+        "emotions"
+      ]
+    },
+    {
+      "id": "ar19",
+      "image_id": "ar19.jpg",
+      "name": "The Sun",
+      "arcana": "major",
+      "meaning": "joy, confidence, clarity, vitality",
+      "interpretation": "Look for what is working and allow yourself to enjoy it. Honest communication and a confident, open attitude can bring greater clarity to the situations around you.",
+      "tags": [
+        "joy",
+        "clarity",
+        "confidence",
+        "success"
+      ]
+    },
+    {
+      "id": "ar20",
+      "image_id": "ar20.jpg",
+      "name": "Judgement",
+      "arcana": "major",
+      "meaning": "awakening, reflection, answering a call",
+      "interpretation": "A past experience may offer an important lesson or invite a fresh decision. Review how far you have come, take responsibility for what matters, and consider what you are ready to change.",
+      "tags": [
+        "awakening",
+        "reflection",
+        "renewal",
+        "calling"
+      ]
+    },
+    {
+      "id": "ar21",
+      "image_id": "ar21.jpg",
+      "name": "The World",
+      "arcana": "major",
+      "meaning": "completion, integration, achievement",
+      "interpretation": "You may be approaching the completion of a meaningful cycle or recognizing how much you have learned. Acknowledge your progress and think carefully about what you want to begin next.",
+      "tags": [
+        "completion",
+        "achievement",
+        "integration",
+        "new-cycle"
+      ]
+    },
+    {
+      "id": "cu01",
+      "image_id": "cu01.jpg",
+      "name": "Ace of Cups",
+      "arcana": "minor",
+      "suit": "cups",
+      "meaning": "emotional renewal, openness, compassion",
+      "interpretation": "An emotional opening may bring a chance to connect, create, or care more deeply. Stay receptive to sincere feelings and allow a promising connection or idea room to develop.",
+      "tags": [
+        "emotions",
+        "new-connection",
+        "creativity",
+        "openness"
+      ]
+    },
+    {
+      "id": "cu02",
+      "image_id": "cu02.jpg",
+      "name": "Two of Cups",
+      "arcana": "minor",
+      "suit": "cups",
+      "meaning": "partnership, mutual respect, connection",
+      "interpretation": "A meaningful exchange may grow through honesty and mutual effort. Look for relationships where respect is shared, and be willing to meet another person halfway.",
+      "tags": [
+        "partnership",
+        "connection",
+        "respect",
+        "cooperation"
+      ]
+    },
+    {
+      "id": "cu03",
+      "image_id": "cu03.jpg",
+      "name": "Three of Cups",
+      "arcana": "minor",
+      "suit": "cups",
+      "meaning": "friendship, celebration, community",
+      "interpretation": "Support from friends or a community may lift your spirits this week. Make time to share good moments, appreciate collaboration, and let yourself enjoy being part of something.",
+      "tags": [
+        "friendship",
+        "community",
+        "celebration",
+        "support"
+      ]
+    },
+    {
+      "id": "cu04",
+      "image_id": "cu04.jpg",
+      "name": "Four of Cups",
+      "arcana": "minor",
+      "suit": "cups",
+      "meaning": "reflection, dissatisfaction, reconsideration",
+      "interpretation": "You may feel distracted or less satisfied than expected. Pause before dismissing an opportunity, and consider whether your attention is fixed on what is missing rather than what is available.",
+      "tags": [
+        "reflection",
+        "apathy",
+        "reconsideration",
+        "opportunity"
+      ]
+    },
+    {
+      "id": "cu05",
+      "image_id": "cu05.jpg",
+      "name": "Five of Cups",
+      "arcana": "minor",
+      "suit": "cups",
+      "meaning": "disappointment, grief, perspective",
+      "interpretation": "A setback or disappointment may deserve acknowledgement, but it does not define the whole picture. Give yourself space to process it and notice what support or possibilities remain.",
+      "tags": [
+        "disappointment",
+        "grief",
+        "perspective",
+        "resilience"
+      ]
+    },
+    {
+      "id": "cu06",
+      "image_id": "cu06.jpg",
+      "name": "Six of Cups",
+      "arcana": "minor",
+      "suit": "cups",
+      "meaning": "nostalgia, kindness, familiar connections",
+      "interpretation": "A memory or familiar connection may bring comfort or useful perspective. Enjoy what is meaningful about the past while staying present to the relationships and opportunities in front of you.",
+      "tags": [
+        "nostalgia",
+        "kindness",
+        "memory",
+        "reconnection"
+      ]
+    },
+    {
+      "id": "cu07",
+      "image_id": "cu07.jpg",
+      "name": "Seven of Cups",
+      "arcana": "minor",
+      "suit": "cups",
+      "meaning": "choices, imagination, uncertainty",
+      "interpretation": "Several possibilities may compete for your attention. Separate realistic options from wishful thinking, and choose based on what you genuinely value rather than what merely looks appealing.",
+      "tags": [
+        "choices",
+        "imagination",
+        "discernment",
+        "focus"
+      ]
+    },
+    {
+      "id": "cu08",
+      "image_id": "cu08.jpg",
+      "name": "Eight of Cups",
+      "arcana": "minor",
+      "suit": "cups",
+      "meaning": "moving on, searching, emotional honesty",
+      "interpretation": "You may recognize that something no longer feels fulfilling. Be honest about what you need, and consider whether stepping away could create space for a more meaningful direction.",
+      "tags": [
+        "letting-go",
+        "search",
+        "change",
+        "honesty"
+      ]
+    },
+    {
+      "id": "cu09",
+      "image_id": "cu09.jpg",
+      "name": "Nine of Cups",
+      "arcana": "minor",
+      "suit": "cups",
+      "meaning": "satisfaction, gratitude, personal wishes",
+      "interpretation": "Notice the parts of life that are already bringing satisfaction. Celebrate progress without taking it for granted, and make sure your wishes reflect what will genuinely nourish you.",
+      "tags": [
+        "satisfaction",
+        "gratitude",
+        "wishes",
+        "enjoyment"
+      ]
+    },
+    {
+      "id": "cu10",
+      "image_id": "cu10.jpg",
+      "name": "Ten of Cups",
+      "arcana": "minor",
+      "suit": "cups",
+      "meaning": "belonging, harmony, shared happiness",
+      "interpretation": "A sense of belonging may become especially important. Invest in the relationships and shared experiences that create trust, warmth, and a feeling of emotional security.",
+      "tags": [
+        "belonging",
+        "harmony",
+        "family",
+        "happiness"
+      ]
+    },
+    {
+      "id": "cu11",
+      "image_id": "cu11.jpg",
+      "name": "Page of Cups",
+      "arcana": "minor",
+      "suit": "cups",
+      "meaning": "curiosity, sensitivity, creative messages",
+      "interpretation": "An unexpected idea, invitation, or emotional insight may spark your curiosity. Stay open to gentle beginnings and express what you feel with sincerity.",
+      "tags": [
+        "curiosity",
+        "sensitivity",
+        "messages",
+        "creativity"
+      ]
+    },
+    {
+      "id": "cu12",
+      "image_id": "cu12.jpg",
+      "name": "Knight of Cups",
+      "arcana": "minor",
+      "suit": "cups",
+      "meaning": "romance, idealism, heartfelt pursuit",
+      "interpretation": "You may feel drawn to pursue something that matters emotionally. Let enthusiasm guide you, but keep your expectations grounded and communicate your intentions clearly.",
+      "tags": [
+        "romance",
+        "idealism",
+        "pursuit",
+        "expression"
+      ]
+    },
+    {
+      "id": "cu13",
+      "image_id": "cu13.jpg",
+      "name": "Queen of Cups",
+      "arcana": "minor",
+      "suit": "cups",
+      "meaning": "empathy, emotional wisdom, care",
+      "interpretation": "Listen carefully to your feelings while maintaining healthy boundaries. Your empathy can strengthen relationships, especially when you care for yourself as thoughtfully as you care for others.",
+      "tags": [
+        "empathy",
+        "intuition",
+        "care",
+        "boundaries"
+      ]
+    },
+    {
+      "id": "cu14",
+      "image_id": "cu14.jpg",
+      "name": "King of Cups",
+      "arcana": "minor",
+      "suit": "cups",
+      "meaning": "emotional balance, maturity, compassion",
+      "interpretation": "A calm and compassionate response can help you navigate an emotionally complex situation. Acknowledge your feelings without letting them make every decision for you.",
+      "tags": [
+        "emotional-balance",
+        "maturity",
+        "compassion",
+        "stability"
+      ]
+    },
+    {
+      "id": "pe01",
+      "image_id": "pe01.jpg",
+      "name": "Ace of Pentacles",
+      "arcana": "minor",
+      "suit": "pentacles",
+      "meaning": "practical opportunity, resources, foundations",
+      "interpretation": "A practical opportunity may offer the start of something stable. Give it careful attention, make a realistic plan, and take the first manageable step toward building lasting value.",
+      "tags": [
+        "opportunity",
+        "work",
+        "resources",
+        "foundations"
+      ]
+    },
+    {
+      "id": "pe02",
+      "image_id": "pe02.jpg",
+      "name": "Two of Pentacles",
+      "arcana": "minor",
+      "suit": "pentacles",
+      "meaning": "adaptability, priorities, balance",
+      "interpretation": "You may need to juggle several responsibilities or changing demands. Stay flexible, review your priorities, and remember that balance often comes from adjusting rather than doing everything at once.",
+      "tags": [
+        "adaptability",
+        "priorities",
+        "balance",
+        "responsibility"
+      ]
+    },
+    {
+      "id": "pe03",
+      "image_id": "pe03.jpg",
+      "name": "Three of Pentacles",
+      "arcana": "minor",
+      "suit": "pentacles",
+      "meaning": "teamwork, craftsmanship, collaboration",
+      "interpretation": "Progress may come through cooperation and the careful use of different skills. Ask for feedback, value other people's contributions, and focus on building something well together.",
+      "tags": [
+        "teamwork",
+        "craftsmanship",
+        "collaboration",
+        "learning"
+      ]
+    },
+    {
+      "id": "pe04",
+      "image_id": "pe04.jpg",
+      "name": "Four of Pentacles",
+      "arcana": "minor",
+      "suit": "pentacles",
+      "meaning": "security, control, holding on",
+      "interpretation": "A desire for security may make you cautious about change or sharing resources. Consider what truly needs protecting and where being more flexible could help you grow.",
+      "tags": [
+        "security",
+        "control",
+        "resources",
+        "flexibility"
+      ]
+    },
+    {
+      "id": "pe05",
+      "image_id": "pe05.jpg",
+      "name": "Five of Pentacles",
+      "arcana": "minor",
+      "suit": "pentacles",
+      "meaning": "hardship, insecurity, seeking support",
+      "interpretation": "A difficult period may make you feel unsupported or uncertain about resources. Do not assume you have to manage everything alone; identify practical help and take one step at a time.",
+      "tags": [
+        "hardship",
+        "insecurity",
+        "support",
+        "perseverance"
+      ]
+    },
+    {
+      "id": "pe06",
+      "image_id": "pe06.jpg",
+      "name": "Six of Pentacles",
+      "arcana": "minor",
+      "suit": "pentacles",
+      "meaning": "generosity, exchange, fair support",
+      "interpretation": "This week may highlight the balance between giving and receiving. Offer help where you can, accept support when needed, and pay attention to whether an exchange feels fair.",
+      "tags": [
+        "generosity",
+        "giving",
+        "receiving",
+        "fairness"
+      ]
+    },
+    {
+      "id": "pe07",
+      "image_id": "pe07.jpg",
+      "name": "Seven of Pentacles",
+      "arcana": "minor",
+      "suit": "pentacles",
+      "meaning": "patience, assessment, long-term effort",
+      "interpretation": "The results of your efforts may take time to appear. Review what is growing, adjust what is not working, and avoid abandoning a worthwhile goal simply because progress is gradual.",
+      "tags": [
+        "patience",
+        "growth",
+        "assessment",
+        "long-term"
+      ]
+    },
+    {
+      "id": "pe08",
+      "image_id": "pe08.jpg",
+      "name": "Eight of Pentacles",
+      "arcana": "minor",
+      "suit": "pentacles",
+      "meaning": "practice, dedication, skill-building",
+      "interpretation": "Consistent effort can improve your confidence and ability. Focus on the details, keep learning through practice, and let steady progress matter more than instant recognition.",
+      "tags": [
+        "practice",
+        "dedication",
+        "skills",
+        "improvement"
+      ]
+    },
+    {
+      "id": "pe09",
+      "image_id": "pe09.jpg",
+      "name": "Nine of Pentacles",
+      "arcana": "minor",
+      "suit": "pentacles",
+      "meaning": "independence, self-reliance, earned comfort",
+      "interpretation": "Recognize the value of what you have built through your own effort. Enjoy your independence while remaining open to connection, and make choices that support your long-term well-being.",
+      "tags": [
+        "independence",
+        "self-reliance",
+        "comfort",
+        "achievement"
+      ]
+    },
+    {
+      "id": "pe10",
+      "image_id": "pe10.jpg",
+      "name": "Ten of Pentacles",
+      "arcana": "minor",
+      "suit": "pentacles",
+      "meaning": "legacy, stability, shared resources",
+      "interpretation": "Long-term security and the people you build with may come into focus. Think beyond immediate results and consider how today's choices support a stable future for you and those around you.",
+      "tags": [
+        "legacy",
+        "stability",
+        "family",
+        "long-term"
+      ]
+    },
+    {
+      "id": "pe11",
+      "image_id": "pe11.jpg",
+      "name": "Page of Pentacles",
+      "arcana": "minor",
+      "suit": "pentacles",
+      "meaning": "study, planning, practical beginnings",
+      "interpretation": "A useful learning opportunity or practical idea may deserve your attention. Stay curious, make a clear plan, and turn interest into a small action you can sustain.",
+      "tags": [
+        "study",
+        "planning",
+        "opportunity",
+        "practicality"
+      ]
+    },
+    {
+      "id": "pe12",
+      "image_id": "pe12.jpg",
+      "name": "Knight of Pentacles",
+      "arcana": "minor",
+      "suit": "pentacles",
+      "meaning": "reliability, routine, steady progress",
+      "interpretation": "Reliable routines and patient effort can move an important goal forward. Keep your commitments, check the details, and avoid confusing slow progress with a lack of progress.",
+      "tags": [
+        "reliability",
+        "routine",
+        "patience",
+        "consistency"
+      ]
+    },
+    {
+      "id": "pe13",
+      "image_id": "pe13.jpg",
+      "name": "Queen of Pentacles",
+      "arcana": "minor",
+      "suit": "pentacles",
+      "meaning": "practical care, resourcefulness, comfort",
+      "interpretation": "Look after your everyday needs while creating a supportive environment for yourself and others. Practical kindness, sensible planning, and attention to resources can make a real difference.",
+      "tags": [
+        "nurturing",
+        "resourcefulness",
+        "comfort",
+        "practicality"
+      ]
+    },
+    {
+      "id": "pe14",
+      "image_id": "pe14.jpg",
+      "name": "King of Pentacles",
+      "arcana": "minor",
+      "suit": "pentacles",
+      "meaning": "stability, responsibility, material wisdom",
+      "interpretation": "A grounded approach can help you manage resources and responsibilities wisely. Focus on sustainable decisions, recognize the value of your experience, and use stability to support future growth.",
+      "tags": [
+        "stability",
+        "responsibility",
+        "prosperity",
+        "wisdom"
+      ]
+    },
+    {
+      "id": "sw01",
+      "image_id": "sw01.jpg",
+      "name": "Ace of Swords",
+      "arcana": "minor",
+      "suit": "swords",
+      "meaning": "clarity, truth, decisive insight",
+      "interpretation": "A clear realization or honest conversation may cut through confusion. Gather the facts, express your thoughts directly, and use this clarity to make a considered decision.",
+      "tags": [
+        "clarity",
+        "truth",
+        "communication",
+        "decisions"
+      ]
+    },
+    {
+      "id": "sw02",
+      "image_id": "sw02.jpg",
+      "name": "Two of Swords",
+      "arcana": "minor",
+      "suit": "swords",
+      "meaning": "indecision, tension, difficult choice",
+      "interpretation": "You may be avoiding a decision because neither option feels easy. Give yourself time to understand the facts and your feelings, but do not let postponement become a decision by default.",
+      "tags": [
+        "indecision",
+        "choices",
+        "tension",
+        "reflection"
+      ]
+    },
+    {
+      "id": "sw03",
+      "image_id": "sw03.jpg",
+      "name": "Three of Swords",
+      "arcana": "minor",
+      "suit": "swords",
+      "meaning": "heartache, painful truth, release",
+      "interpretation": "A difficult conversation or disappointment may bring uncomfortable feelings to the surface. Allow yourself to acknowledge the hurt, seek support, and avoid turning one painful moment into a permanent conclusion.",
+      "tags": [
+        "heartache",
+        "truth",
+        "grief",
+        "healing"
+      ]
+    },
+    {
+      "id": "sw04",
+      "image_id": "sw04.jpg",
+      "name": "Four of Swords",
+      "arcana": "minor",
+      "suit": "swords",
+      "meaning": "rest, recovery, mental space",
+      "interpretation": "Your mind may need a quieter pace to recover and regain perspective. Protect time for rest, step back from unnecessary pressure, and return to decisions when you feel more settled.",
+      "tags": [
+        "rest",
+        "recovery",
+        "reflection",
+        "peace"
+      ]
+    },
+    {
+      "id": "sw05",
+      "image_id": "sw05.jpg",
+      "name": "Five of Swords",
+      "arcana": "minor",
+      "suit": "swords",
+      "meaning": "conflict, pride, costly victory",
+      "interpretation": "A disagreement may raise questions about what is worth fighting for. Choose your words carefully, consider the cost of winning, and look for a resolution that does not sacrifice your integrity.",
+      "tags": [
+        "conflict",
+        "pride",
+        "boundaries",
+        "resolution"
+      ]
+    },
+    {
+      "id": "sw06",
+      "image_id": "sw06.jpg",
+      "name": "Six of Swords",
+      "arcana": "minor",
+      "suit": "swords",
+      "meaning": "transition, recovery, moving forward",
+      "interpretation": "You may be gradually moving away from a stressful situation toward calmer ground. Progress might be quiet rather than dramatic, so give the transition time and keep your focus on what helps you move forward.",
+      "tags": [
+        "transition",
+        "recovery",
+        "change",
+        "progress"
+      ]
+    },
+    {
+      "id": "sw07",
+      "image_id": "sw07.jpg",
+      "name": "Seven of Swords",
+      "arcana": "minor",
+      "suit": "swords",
+      "meaning": "strategy, discretion, incomplete information",
+      "interpretation": "A situation may require careful thinking and attention to what is not being said. Be strategic without being dishonest, check assumptions, and make sure your actions align with your values.",
+      "tags": [
+        "strategy",
+        "discretion",
+        "honesty",
+        "awareness"
+      ]
+    },
+    {
+      "id": "sw08",
+      "image_id": "sw08.jpg",
+      "name": "Eight of Swords",
+      "arcana": "minor",
+      "suit": "swords",
+      "meaning": "restriction, self-doubt, limiting beliefs",
+      "interpretation": "You may feel stuck, but some of the limits around you could be assumptions rather than fixed facts. Identify what is within your control and take one small step that restores a sense of choice.",
+      "tags": [
+        "restriction",
+        "self-doubt",
+        "perspective",
+        "agency"
+      ]
+    },
+    {
+      "id": "sw09",
+      "image_id": "sw09.jpg",
+      "name": "Nine of Swords",
+      "arcana": "minor",
+      "suit": "swords",
+      "meaning": "worry, overthinking, mental pressure",
+      "interpretation": "Worries may feel larger when you carry them alone or revisit them repeatedly. Separate what you know from what you fear, seek perspective, and give yourself permission to rest.",
+      "tags": [
+        "worry",
+        "overthinking",
+        "stress",
+        "support"
+      ]
+    },
+    {
+      "id": "sw10",
+      "image_id": "sw10.jpg",
+      "name": "Ten of Swords",
+      "arcana": "minor",
+      "suit": "swords",
+      "meaning": "ending, exhaustion, acceptance",
+      "interpretation": "A difficult chapter may be reaching its limit, leaving you ready to stop carrying what has become unsustainable. Accept what is over, recover your strength, and let the next step be simpler.",
+      "tags": [
+        "ending",
+        "exhaustion",
+        "acceptance",
+        "recovery"
+      ]
+    },
+    {
+      "id": "sw11",
+      "image_id": "sw11.jpg",
+      "name": "Page of Swords",
+      "arcana": "minor",
+      "suit": "swords",
+      "meaning": "curiosity, questions, new information",
+      "interpretation": "A question or new piece of information may prompt you to investigate further. Stay curious, verify what you hear, and communicate thoughtfully rather than reacting too quickly.",
+      "tags": [
+        "curiosity",
+        "learning",
+        "communication",
+        "awareness"
+      ]
+    },
+    {
+      "id": "sw12",
+      "image_id": "sw12.jpg",
+      "name": "Knight of Swords",
+      "arcana": "minor",
+      "suit": "swords",
+      "meaning": "ambition, speed, direct action",
+      "interpretation": "You may feel ready to act quickly on an idea or challenge. Use your determination, but pause long enough to consider consequences and make sure your message is understood.",
+      "tags": [
+        "ambition",
+        "speed",
+        "action",
+        "communication"
+      ]
+    },
+    {
+      "id": "sw13",
+      "image_id": "sw13.jpg",
+      "name": "Queen of Swords",
+      "arcana": "minor",
+      "suit": "swords",
+      "meaning": "discernment, independence, clear boundaries",
+      "interpretation": "Clear thinking and honest boundaries can help you navigate a complicated situation. Be direct without being unnecessarily harsh, and trust yourself to distinguish useful advice from noise.",
+      "tags": [
+        "discernment",
+        "independence",
+        "boundaries",
+        "clarity"
+      ]
+    },
+    {
+      "id": "sw14",
+      "image_id": "sw14.jpg",
+      "name": "King of Swords",
+      "arcana": "minor",
+      "suit": "swords",
+      "meaning": "reason, strategy, fair judgment",
+      "interpretation": "A measured and logical approach may be especially useful. Examine the evidence, communicate precisely, and make decisions based on fairness rather than impulse.",
+      "tags": [
+        "reason",
+        "strategy",
+        "judgment",
+        "leadership"
+      ]
+    },
+    {
+      "id": "wa01",
+      "image_id": "wa01.jpg",
+      "name": "Ace of Wands",
+      "arcana": "minor",
+      "suit": "wands",
+      "meaning": "inspiration, enthusiasm, creative spark",
+      "interpretation": "A new idea or burst of motivation may invite you to begin something exciting. Follow the spark with a practical first step, and see whether your enthusiasm can grow into sustained action.",
+      "tags": [
+        "inspiration",
+        "creativity",
+        "motivation",
+        "beginnings"
+      ]
+    },
+    {
+      "id": "wa02",
+      "image_id": "wa02.jpg",
+      "name": "Two of Wands",
+      "arcana": "minor",
+      "suit": "wands",
+      "meaning": "planning, ambition, future direction",
+      "interpretation": "You may be considering what comes next and how far you want to go. Explore your options, think beyond familiar routines, and turn a broad ambition into a direction you can act on.",
+      "tags": [
+        "planning",
+        "ambition",
+        "vision",
+        "choices"
+      ]
+    },
+    {
+      "id": "wa03",
+      "image_id": "wa03.jpg",
+      "name": "Three of Wands",
+      "arcana": "minor",
+      "suit": "wands",
+      "meaning": "expansion, progress, wider horizons",
+      "interpretation": "Something you have started may be ready to reach beyond its original limits. Stay attentive to emerging opportunities, be patient with results, and prepare for the next stage of growth.",
+      "tags": [
+        "expansion",
+        "progress",
+        "opportunity",
+        "foresight"
+      ]
+    },
+    {
+      "id": "wa04",
+      "image_id": "wa04.jpg",
+      "name": "Four of Wands",
+      "arcana": "minor",
+      "suit": "wands",
+      "meaning": "milestone, celebration, belonging",
+      "interpretation": "A shared achievement or welcoming environment may deserve recognition. Take time to appreciate progress, strengthen supportive connections, and enjoy a moment of stability.",
+      "tags": [
+        "celebration",
+        "milestone",
+        "belonging",
+        "stability"
+      ]
+    },
+    {
+      "id": "wa05",
+      "image_id": "wa05.jpg",
+      "name": "Five of Wands",
+      "arcana": "minor",
+      "suit": "wands",
+      "meaning": "competition, friction, differing views",
+      "interpretation": "Different opinions or competing priorities may create tension. Treat disagreement as a chance to clarify ideas, avoid unnecessary rivalry, and focus on constructive ways to move forward.",
+      "tags": [
+        "competition",
+        "conflict",
+        "teamwork",
+        "challenge"
+      ]
+    },
+    {
+      "id": "wa06",
+      "image_id": "wa06.jpg",
+      "name": "Six of Wands",
+      "arcana": "minor",
+      "suit": "wands",
+      "meaning": "recognition, confidence, achievement",
+      "interpretation": "Your efforts may receive appreciation or become more visible. Accept recognition graciously, remain confident without becoming complacent, and acknowledge the people who helped you succeed.",
+      "tags": [
+        "recognition",
+        "confidence",
+        "achievement",
+        "leadership"
+      ]
+    },
+    {
+      "id": "wa07",
+      "image_id": "wa07.jpg",
+      "name": "Seven of Wands",
+      "arcana": "minor",
+      "suit": "wands",
+      "meaning": "persistence, boundaries, defending priorities",
+      "interpretation": "You may need to stand by a decision or protect something important to you. Be firm about your priorities, choose your challenges carefully, and do not spend all your energy answering every criticism.",
+      "tags": [
+        "persistence",
+        "boundaries",
+        "courage",
+        "priorities"
+      ]
+    },
+    {
+      "id": "wa08",
+      "image_id": "wa08.jpg",
+      "name": "Eight of Wands",
+      "arcana": "minor",
+      "suit": "wands",
+      "meaning": "momentum, swift developments, communication",
+      "interpretation": "Events or conversations may move faster than expected. Stay responsive, keep communication clear, and use the momentum without rushing past details that matter.",
+      "tags": [
+        "momentum",
+        "speed",
+        "communication",
+        "movement"
+      ]
+    },
+    {
+      "id": "wa09",
+      "image_id": "wa09.jpg",
+      "name": "Nine of Wands",
+      "arcana": "minor",
+      "suit": "wands",
+      "meaning": "resilience, caution, perseverance",
+      "interpretation": "You may be tired but closer to a goal than you think. Protect your energy, learn from what has already happened, and keep going in a way that respects your limits.",
+      "tags": [
+        "resilience",
+        "perseverance",
+        "caution",
+        "strength"
+      ]
+    },
+    {
+      "id": "wa10",
+      "image_id": "wa10.jpg",
+      "name": "Ten of Wands",
+      "arcana": "minor",
+      "suit": "wands",
+      "meaning": "burden, responsibility, overload",
+      "interpretation": "Too many responsibilities may be weighing on you. Review what truly needs your attention, ask for help where possible, and consider what you can delegate or put down.",
+      "tags": [
+        "burden",
+        "responsibility",
+        "overload",
+        "delegation"
+      ]
+    },
+    {
+      "id": "wa11",
+      "image_id": "wa11.jpg",
+      "name": "Page of Wands",
+      "arcana": "minor",
+      "suit": "wands",
+      "meaning": "exploration, enthusiasm, discovery",
+      "interpretation": "A new interest or invitation may awaken your sense of adventure. Explore it with an open mind, experiment without demanding instant results, and notice what genuinely excites you.",
+      "tags": [
+        "exploration",
+        "enthusiasm",
+        "discovery",
+        "creativity"
+      ]
+    },
+    {
+      "id": "wa12",
+      "image_id": "wa12.jpg",
+      "name": "Knight of Wands",
+      "arcana": "minor",
+      "suit": "wands",
+      "meaning": "bold action, adventure, impulsiveness",
+      "interpretation": "A strong desire for movement may push you toward a bold choice. Use your courage to make progress, but give your plans enough structure to avoid acting on impulse alone.",
+      "tags": [
+        "adventure",
+        "boldness",
+        "action",
+        "impulsiveness"
+      ]
+    },
+    {
+      "id": "wa13",
+      "image_id": "wa13.jpg",
+      "name": "Queen of Wands",
+      "arcana": "minor",
+      "suit": "wands",
+      "meaning": "confidence, warmth, creative leadership",
+      "interpretation": "Your confidence and enthusiasm can encourage both you and the people around you. Take initiative, express your ideas openly, and make room for others to contribute.",
+      "tags": [
+        "confidence",
+        "warmth",
+        "creativity",
+        "leadership"
+      ]
+    },
+    {
+      "id": "wa14",
+      "image_id": "wa14.jpg",
+      "name": "King of Wands",
+      "arcana": "minor",
+      "suit": "wands",
+      "meaning": "vision, leadership, purposeful ambition",
+      "interpretation": "A clear vision can help you guide an idea toward meaningful action. Lead with conviction while staying adaptable, and turn ambition into a plan that others can understand and support.",
+      "tags": [
+        "vision",
+        "leadership",
+        "ambition",
+        "initiative"
+      ]
+    }
+  ]
+}
