@@ -11,6 +11,7 @@ import {
 import DashboardRounded from '@mui/icons-material/DashboardRounded';
 import CalendarMonthRounded from '@mui/icons-material/CalendarMonthRounded';
 import NewspaperRounded from '@mui/icons-material/NewspaperRounded';
+import InsightsRounded from '@mui/icons-material/InsightsRounded';
 import PersonRounded from '@mui/icons-material/PersonRounded';
 
 // Плавающая панель навигации: свёрнута до иконок, раскрывается при наведении.
@@ -28,6 +29,11 @@ const navItems: NavItem[] = [
     { label: 'Dashboard', to: '/dashboard', icon: <DashboardRounded fontSize="small" /> },
     { label: 'Calendar', to: '/calendar', icon: <CalendarMonthRounded fontSize="small" /> },
     { label: 'News', to: '/news', icon: <NewspaperRounded fontSize="small" /> },
+    {
+        label: 'Personalization',
+        to: '/personalization',
+        icon: <InsightsRounded fontSize="small" />,
+    },
     { label: 'My profile', to: '/profile', icon: <PersonRounded fontSize="small" /> },
 ];
 

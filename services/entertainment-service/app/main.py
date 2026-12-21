@@ -8,6 +8,7 @@ from app.models.base import Base
 from app.utils.data_load_taro import seed_tarot_cards
 
 # Для регистрации моделей в metadata
+from app.models.dice import DiceDay, DiceRoll
 from app.models.horoscope import Horoscope
 from app.models.tarot import TarotCard
 

@@ -76,15 +76,18 @@ export async function apiRequest<T>(
 
     if (!response.ok) {
         let message = `HTTP error: ${response.status}`
+        let body: unknown = null
 
         try {
-            const errorData = await response.json()
+            body = await response.json()
+            const errorData = body as { detail?: string }
             message = errorData.detail ?? message
         } catch {
             // Ответ не содержит JSON.
         }
 
-        throw new Error(message)
+        // Статус и тело нужны экранам, которые реагируют на 429 и resets_at.
+        throw Object.assign(new Error(message), { status: response.status, body })
     }
 
     // Например, logout возвращает HTTP 204 без тела.

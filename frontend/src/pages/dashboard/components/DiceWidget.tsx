@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { Box, Button, Typography } from '@mui/material';
+import { Box, Button, Snackbar, Typography } from '@mui/material';
 import CasinoRounded from '@mui/icons-material/CasinoRounded';
+import { useDice } from '../../../shared/providers/DiceProvider';
+import { DICE_TEXT } from '../../../shared/data/diceText';
 import { glassCardSx, mutedTextSx, sectionTitleSx } from '../../../shared/ui/common/layoutStyles';
 
-const DAILY_ROLLS = 3;
-const ROLL_MS = 1800;
+const PULSE_MS = 500;
 const VIEW = 300; // сторона холста в условных единицах
-
-const ANSWERS = ['No', 'Not today', 'Ask again tomorrow', 'Maybe', 'Yes', 'Absolutely'];
+const DEFAULT_FACE = 6;
 
 // Позиции огоньков для значений 1–6.
 const PIPS = [
@@ -25,16 +25,10 @@ const STARS = Array.from({ length: 70 }, (_, i) => ({
     r: i % 9 ? 0.7 : 1.5,
 }));
 
-interface Cast {
-    face: number;
-    startedAt: number;
-}
-
 interface Orb {
     x: number;
     y: number;
     alpha: number;
-    trail: [number, number][];
 }
 
 function glow(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string) {
@@ -85,7 +79,7 @@ const FACETS = [
 ];
 
 function drawGem(ctx: CanvasRenderingContext2D, y: number, time: number, power: number) {
-    glow(ctx, 150, y, 140 + power * 10, `rgba(139, 92, 246, ${0.3 + power * 0.35})`);
+    glow(ctx, 150, y, 140 + power * 24, `rgba(139, 92, 246, ${0.3 + power * 0.45})`);
 
     ctx.save();
     ctx.translate(150, 270);
@@ -116,8 +110,8 @@ function drawGem(ctx: CanvasRenderingContext2D, y: number, time: number, power: 
     trace(ctx, table);
     ctx.fillStyle = face;
     ctx.fill();
-    ctx.strokeStyle = 'rgba(224, 231, 255, 0.6)';
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = `rgba(224, 231, 255, ${0.6 + power * 0.4})`;
+    ctx.lineWidth = 1 + power;
     ctx.stroke();
 
     // Блик, который время от времени пробегает по кристаллу
@@ -139,47 +133,23 @@ function drawOrbs(
     orbs: Orb[],
     face: number,
     y: number,
-    progress: number,
+    power: number,
     still: boolean,
 ) {
-    const rolling = progress < 1;
-    const power = rolling ? Math.sin(progress * Math.PI) : 0;
-
     orbs.forEach((orb, i) => {
-        const pip = PIPS[face][i];
-        let targetX = 150;
-        let targetY = y;
-        let targetAlpha = 0;
+        const pip = PIPS[face - 1][i];
+        const targetX = pip ? 150 + pip[0] * 30 : 150;
+        const targetY = pip ? y + pip[1] * 30 : y;
+        const targetAlpha = pip ? 1 : 0;
 
-        if (rolling && progress < 0.7) {
-            // Вихрь внутри кубика
-            const angle = progress * 16 + i * 1.047;
-            const radius = 12 + 40 * power;
-            targetX += Math.cos(angle) * radius;
-            targetY += Math.sin(angle * (i % 2 ? 1 : 1.3)) * radius;
-            targetAlpha = 1;
-        } else if (pip) {
-            targetX += pip[0] * 30;
-            targetY += pip[1] * 30;
-            targetAlpha = 1;
-        }
-
-        const ease = still ? 1 : rolling ? 0.2 : 0.14;
+        const ease = still ? 1 : 0.14;
         orb.x += (targetX - orb.x) * ease;
         orb.y += (targetY - orb.y) * ease;
         orb.alpha += (targetAlpha - orb.alpha) * (still ? 1 : 0.15);
-        orb.trail.push([orb.x, orb.y]);
-        if (orb.trail.length > 14) orb.trail.shift();
 
         ctx.globalCompositeOperation = 'lighter';
-        if (rolling) {
-            orb.trail.forEach(([x, trailY], step) => {
-                ctx.globalAlpha = (orb.alpha * step) / 40;
-                glow(ctx, x, trailY, 8, '#a78bfa');
-            });
-        }
         ctx.globalAlpha = orb.alpha;
-        glow(ctx, orb.x, orb.y, 22, 'rgba(167, 139, 250, 0.75)');
+        glow(ctx, orb.x, orb.y, 22 + power * 14, 'rgba(167, 139, 250, 0.75)');
         glow(ctx, orb.x, orb.y, 11, '#c7d2fe');
         ctx.fillStyle = '#fff';
         ctx.beginPath();
@@ -190,16 +160,27 @@ function drawOrbs(
     });
 }
 
-// Кубик-оракул: загадываешь вопрос и получаешь ответ. Только для развлечения.
+// Кубик-кристалл: сервер выбирает грань, карточка показывает её и остаток.
 export default function DiceWidget() {
-    const [result, setResult] = useState<number | null>(null);
-    const [rollsLeft, setRollsLeft] = useState(DAILY_ROLLS);
-    const [isRolling, setIsRolling] = useState(false);
-    const canvasRef = useRef<HTMLCanvasElement>(null);
-    const castRef = useRef<Cast>({ face: 4, startedAt: -ROLL_MS * 2 });
-    const timer = useRef<number | undefined>(undefined);
+    const { state, lastRoll, isRolling, roll, reload } = useDice();
 
-    useEffect(() => () => window.clearTimeout(timer.current), []);
+    const [notice, setNotice] = useState<string | null>(null);
+    const [pulseUntil, setPulseUntil] = useState(0);
+
+    const canvasRef = useRef<HTMLCanvasElement>(null);
+    const faceRef = useRef(DEFAULT_FACE);
+    const pulseRef = useRef(0);
+
+    const face = lastRoll?.value ?? DEFAULT_FACE;
+
+    // Анимация читает значения из ref: перерисовка ей не нужна.
+    useEffect(() => {
+        faceRef.current = face;
+    }, [face]);
+
+    useEffect(() => {
+        pulseRef.current = pulseUntil;
+    }, [pulseUntil]);
 
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -207,7 +188,7 @@ export default function DiceWidget() {
         if (!canvas || !ctx) return;
 
         const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const orbs: Orb[] = Array.from({ length: 6 }, () => ({ x: 150, y: 150, alpha: 0, trail: [] }));
+        const orbs: Orb[] = Array.from({ length: 6 }, () => ({ x: 150, y: 150, alpha: 0 }));
         let frameId = 0;
 
         function frame(now: number) {
@@ -221,24 +202,19 @@ export default function DiceWidget() {
             ctx.setTransform(size / VIEW, 0, 0, size / VIEW, 0, 0);
             ctx.clearRect(0, 0, VIEW, VIEW);
 
-            const { face, startedAt } = castRef.current;
             const time = still ? 0 : now / 1000;
-            const progress = Math.max(0, (now - startedAt) / ROLL_MS);
-            const power = progress < 1 ? Math.sin(progress * Math.PI) : 0;
             const y = 150 + Math.sin(time * 1.4) * 5;
+
+            // Короткая подсветка после броска, без кувыркания.
+            const elapsed = now - pulseRef.current;
+            const power =
+                !still && elapsed >= 0 && elapsed < PULSE_MS
+                    ? Math.sin((elapsed / PULSE_MS) * Math.PI)
+                    : 0;
 
             drawBackground(ctx, time);
             drawGem(ctx, y, time, power);
-            drawOrbs(ctx, orbs, face, y, progress, still);
-
-            // Волна от граней после броска
-            const wave = (progress - 0.72) / 0.4;
-            if (wave > 0 && wave < 1) {
-                ctx.strokeStyle = `rgba(221, 214, 254, ${1 - wave})`;
-                ctx.lineWidth = 2;
-                trace(ctx, gemShape(y, 90 + wave * 55, 30 + wave * 18));
-                ctx.stroke();
-            }
+            drawOrbs(ctx, orbs, faceRef.current, y, power, still);
 
             frameId = window.requestAnimationFrame(frame);
         }
@@ -247,33 +223,29 @@ export default function DiceWidget() {
         return () => window.cancelAnimationFrame(frameId);
     }, []);
 
-    const isOver = rollsLeft === 0 && !isRolling;
+    async function handleRoll() {
+        if (isRolling || !state || state.remaining === 0) return;
 
-    function handleRoll() {
-        if (isRolling || rollsLeft === 0) return;
+        try {
+            const rolled = await roll();
+            if (!rolled) return;
 
-        const face = Math.floor(Math.random() * 6);
-        castRef.current = { face, startedAt: performance.now() };
-        setIsRolling(true);
-
-        timer.current = window.setTimeout(() => {
-            setResult(face);
-            setRollsLeft((prev) => prev - 1);
-            setIsRolling(false);
-        }, ROLL_MS * 0.85);
+            setPulseUntil(performance.now() + PULSE_MS);
+        } catch (error) {
+            const status = (error as { status?: number }).status;
+            setNotice(status === 429 ? DICE_TEXT.noRollsError : DICE_TEXT.rollError);
+        }
     }
 
-    let answer = 'Think of a question';
-    if (isRolling) answer = '…';
-    else if (result !== null) answer = `${result + 1} · ${ANSWERS[result]}`;
+    const isOver = state !== null && state.remaining === 0;
 
     return (
         <Box sx={glassCardSx}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
                 <CasinoRounded sx={{ fontSize: 18, color: '#f2a33a' }} />
-                <Typography sx={sectionTitleSx}>Ask the die</Typography>
+                <Typography sx={sectionTitleSx}>{DICE_TEXT.cardTitle}</Typography>
                 <Typography sx={{ ...mutedTextSx, fontSize: '0.75rem', ml: 'auto' }}>
-                    For fun
+                    {DICE_TEXT.forFun}
                 </Typography>
             </Box>
 
@@ -290,47 +262,52 @@ export default function DiceWidget() {
                     component="canvas"
                     ref={canvasRef}
                     aria-hidden="true"
-                    onClick={handleRoll}
                     sx={{
                         display: 'block',
                         width: '100%',
                         maxWidth: 340,
                         aspectRatio: '1',
-                        cursor: isOver ? 'default' : 'pointer',
                     }}
                 />
-                <Typography
-                    aria-live="polite"
-                    sx={{ mt: 1, fontSize: '1.25rem', fontWeight: 700, color: '#f8fafc', minHeight: 32 }}
-                >
-                    {answer}
-                </Typography>
-                <Typography sx={{ ...mutedTextSx, fontSize: '0.75rem' }}>
-                    {isOver
-                        ? 'The die rests until tomorrow'
-                        : `${rollsLeft} ${rollsLeft === 1 ? 'question' : 'questions'} left today`}
-                </Typography>
             </Box>
 
-            <Button
-                onClick={handleRoll}
-                disabled={isRolling || rollsLeft === 0}
-                sx={{
-                    mt: 1.5,
-                    borderRadius: 2.5,
-                    textTransform: 'none',
-                    fontWeight: 600,
-                    color: '#cbd5e1',
-                    border: '1px solid rgba(148, 163, 184, 0.25)',
-                    '&.Mui-disabled': { color: '#64748b' },
-                    '&:hover': {
-                        borderColor: 'rgba(242, 163, 58, 0.5)',
-                        background: 'rgba(242, 163, 58, 0.08)',
-                    },
-                }}
-            >
-                {isOver ? 'Come back tomorrow' : 'Cast the die'}
-            </Button>
+            <Box sx={{ display: 'flex', gap: 1, mt: 1.5 }}>
+                <Button
+                    onClick={handleRoll}
+                    disabled={isRolling || isOver || state === null}
+                    sx={{
+                        flex: 1,
+                        borderRadius: 2.5,
+                        textTransform: 'none',
+                        fontWeight: 600,
+                        color: '#cbd5e1',
+                        border: '1px solid rgba(148, 163, 184, 0.25)',
+                        '&.Mui-disabled': { color: '#64748b' },
+                        '&:hover': {
+                            borderColor: 'rgba(242, 163, 58, 0.5)',
+                            background: 'rgba(242, 163, 58, 0.08)',
+                        },
+                    }}
+                >
+                    {DICE_TEXT.roll}
+                </Button>
+                {state === null && (
+                    <Button
+                        onClick={() => void reload()}
+                        sx={{ borderRadius: 2.5, textTransform: 'none', color: '#cbd5e1' }}
+                    >
+                        Retry
+                    </Button>
+                )}
+            </Box>
+
+            <Snackbar
+                open={Boolean(notice)}
+                autoHideDuration={3500}
+                onClose={() => setNotice(null)}
+                message={notice}
+                anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+            />
         </Box>
     );
 }

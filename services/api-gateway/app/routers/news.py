@@ -17,6 +17,14 @@ async def get_news(request: Request):
 
 # Явные маршруты: общий /{path} мапится в /news-service/{path}
 # без префикса /news, поэтому /api/news/{id}/feedback через него не пройдёт.
+@router.get("/personalization")
+async def get_personalization(request: Request):
+    """Что влияет на ленту: сигналы, веса и история голосов."""
+    return await proxy_request(
+        request,
+        f"{settings.news_service_url}/news/personalization",
+    )
+
 @router.put("/{article_id}/feedback")
 async def put_feedback(request: Request, article_id: int):
     return await proxy_request(

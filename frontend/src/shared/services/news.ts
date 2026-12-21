@@ -44,3 +44,47 @@ export async function voteNews(articleId: number, vote: NewsVote): Promise<void>
 export async function clearNewsVote(articleId: number): Promise<void> {
     await apiRequest(`/news/${articleId}/feedback`, { method: 'DELETE' })
 }
+
+// ── Панель персонализации ───────────────────────────────────────────────
+
+export interface PersonalizationWeight {
+    name: string
+    // Сырая сумма голосов: +1 интересно, -1 не интересно
+    raw: number
+    // Сумма с затуханием по возрасту голосов
+    decayed: number
+    // Итоговый вклад в очки статьи (множитель и предел применены)
+    applied: number
+}
+
+export interface HabitSignal {
+    category: string
+    marks: number
+    habits: string[]
+}
+
+export interface VoteEvent {
+    title: string
+    source: string
+    category: string | null
+    vote: NewsVote
+    at: string | null
+    // Текущий вес голоса: 1.0 свежий, 0.5 через полураспад
+    factor: number
+}
+
+export interface Personalization {
+    interests: string[]
+    interests_available: boolean
+    habits: HabitSignal[]
+    sources: PersonalizationWeight[]
+    categories: PersonalizationWeight[]
+    events: VoteEvent[]
+    // Текущие константы ранжирования
+    weights: Record<string, number>
+}
+
+// Что влияет на ленту сейчас: сигналы, веса и история голосов.
+export async function getPersonalization(): Promise<Personalization> {
+    return apiRequest<Personalization>('/news/personalization')
+}

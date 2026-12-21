@@ -24,6 +24,7 @@ import { toDateKey } from '../providers/SelectedDateProvider';
 import { mutedTextSx } from '../ui/common/layoutStyles';
 import logo from '../../assets/logo/logo.png';
 import TodayHabitsPill from './TodayHabitsPill';
+import DiceDropsPill from './DiceDropsPill';
 
 interface TopBarProps {
     onOpenSidebar: () => void;
@@ -150,6 +151,9 @@ export default function TopBar({ onOpenSidebar }: TopBarProps) {
 
             {/* Ближайшая привычка на сегодня: всегда сегодняшний день, а не выбранный в календаре */}
             <TodayHabitsPill date={toDateKey(now)} />
+
+            {/* Награды кубика за сегодня: тоже всегда сегодняшний день */}
+            <DiceDropsPill />
 
             <Box sx={{ flexGrow: 1 }} />
 

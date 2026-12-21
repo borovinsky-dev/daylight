@@ -47,3 +47,47 @@ class NewsListOut(BaseModel):
 
     # Когда лента обновлялась успешно в последний раз
     updated_at: datetime | None
+
+
+# ── Панель персонализации ──────────────────────────────────────────────
+
+
+class WeightOut(BaseModel):
+    """Вес одного источника сигнала: сырая сумма, с затуханием и вклад в очки."""
+
+    name: str
+    raw: float
+    decayed: float
+    applied: float
+
+
+class HabitSignalOut(BaseModel):
+    category: str
+    marks: int
+    habits: list[str] = Field(default_factory=list)
+
+
+class VoteEventOut(BaseModel):
+    title: str
+    source: str
+    category: str | None = None
+    vote: Vote
+    at: datetime | None = None
+    # Текущий вес голоса: 1.0 свежий, 0.5 через полураспад
+    factor: float
+
+
+class PersonalizationOut(BaseModel):
+    """Что влияет на ленту сейчас: сигналы, веса и история голосов."""
+
+    interests: list[str] = Field(default_factory=list)
+    interests_available: bool = True
+
+    habits: list[HabitSignalOut] = Field(default_factory=list)
+
+    sources: list[WeightOut] = Field(default_factory=list)
+    categories: list[WeightOut] = Field(default_factory=list)
+    events: list[VoteEventOut] = Field(default_factory=list)
+
+    # Текущие константы ранжирования
+    weights: dict[str, float] = Field(default_factory=dict)

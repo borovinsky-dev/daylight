@@ -19,7 +19,9 @@ from app.schemas.news import NewsItemOut, NewsListOut
 from app.services.personalization import (
     SignalsCache,
     article_category,
+    build_snapshot,
     rank_articles,
+    weight_config,
 )
 
 logger = logging.getLogger(__name__)
@@ -101,7 +103,8 @@ class NewsService:
             interests,
             signals,
             votes=votes,
-            aggregates=[(v.source, v.category, v.vote) for v in all_votes],
+            aggregates=all_votes,
+            now=utcnow(),
         )[:limit]
 
         my_votes = {vote.article_url: vote.vote for vote in votes}
@@ -121,6 +124,20 @@ class NewsService:
             interests_available=interests_available,
             updated_at=as_utc(state.last_success_at),
         )
+
+    async def personalization(self, user_id: str):
+        """Снимок сигналов для панели: интересы, привычки, веса голосов."""
+        signals_task = self._get_signals(user_id)
+        interests_task = self.interests_client.fetch(user_id)
+        signals, (interests, interests_available) = await asyncio.gather(
+            signals_task,
+            interests_task,
+        )
+
+        votes = await self.repository.get_votes(UUID(user_id))
+        snapshot = build_snapshot(interests, signals, votes, now=utcnow())
+
+        return snapshot, interests_available, weight_config()
 
     async def set_vote(
         self,

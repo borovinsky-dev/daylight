@@ -1,6 +1,6 @@
 """Тесты персонализации: интересы + сигналы привычек."""
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import httpx
 import pytest
@@ -318,6 +318,83 @@ def test_reasons_are_combined_and_limited():
     assert "matches your interests" in joined
     assert "sport habits" in joined
     assert "marked this as interesting" in joined
+
+
+# ── Затухание по времени ───────────────────────────────────────────────
+
+
+def test_decay_factor_halves_at_half_life():
+    from app.services.personalization import decay_factor
+
+    now = datetime(2026, 12, 18, tzinfo=timezone.utc)
+    fresh = now - timedelta(days=0)
+    half = now - timedelta(days=30)
+    two = now - timedelta(days=60)
+
+    assert decay_factor(None, now) == 1.0
+    assert decay_factor(fresh, now) == pytest.approx(1.0)
+    assert decay_factor(half, now) == pytest.approx(0.5)
+    assert decay_factor(two, now) == pytest.approx(0.25)
+
+
+def test_decay_factor_never_exceeds_one_for_future():
+    from app.services.personalization import decay_factor
+
+    now = datetime(2026, 12, 18, tzinfo=timezone.utc)
+    assert decay_factor(now + timedelta(days=5), now) == 1.0
+
+
+def test_old_dislike_weighs_less_than_fresh():
+    from app.services.personalization import decay_factor
+
+    now = datetime(2026, 12, 18, tzinfo=timezone.utc)
+    old = now - timedelta(days=90)
+
+    # Через три полураспада старый голос почти отпустил.
+    assert decay_factor(old, now) == pytest.approx(0.125)
+
+
+def test_rank_uses_decayed_votes():
+    now = datetime(2026, 12, 18, tzinfo=timezone.utc)
+    article = make_article("Only story")
+
+    fresh_vote = make_vote(article, "not_interesting")
+    fresh_vote.updated_at = now
+
+    old_vote = make_vote(article, "not_interesting")
+    old_vote.updated_at = now - timedelta(days=90)
+
+    fresh = rank_articles([article], interests=[], signals=[], votes=[fresh_vote], now=now)
+    old = rank_articles([article], interests=[], signals=[], votes=[old_vote], now=now)
+
+    # Свежий дизлайк -5, старый - только -5 * 0.125.
+    assert fresh[0][1] == pytest.approx(-5.0)
+    assert old[0][1] == pytest.approx(-0.625)
+
+
+# ── Снимок персонализации ─────────────────────────────────────────────
+
+
+def test_snapshot_keeps_raw_and_decayed():
+    from app.services.personalization import build_snapshot
+
+    now = datetime(2026, 12, 18, tzinfo=timezone.utc)
+    article = make_article("Liked story", source="liked.com")
+    vote = make_vote(article, "interesting", category="sport")
+    vote.updated_at = now - timedelta(days=30)
+
+    snapshot = build_snapshot(interests=["sport"], signals=[], votes=[vote], now=now)
+
+    source = snapshot.sources[0]
+    assert source.name == "liked.com"
+    assert source.raw == 1.0
+    assert source.decayed == pytest.approx(0.5)
+
+    category = snapshot.categories[0]
+    assert category.name == "sport"
+    assert category.decayed == pytest.approx(0.5)
+
+    assert snapshot.events[0].factor == pytest.approx(0.5)
 
 
 # ── Кэш сигналов ───────────────────────────────────────────────────────

@@ -4,6 +4,7 @@ import CssBaseline from '@mui/material/CssBaseline';
 import { AuthProvider } from '../shared/providers/AuthProvider';
 import { ProfileProvider } from '../shared/providers/ProfileProvider';
 import { SelectedDateProvider } from '../shared/providers/SelectedDateProvider';
+import { DiceProvider } from '../shared/providers/DiceProvider';
 import { theme } from './theme';
 
 interface ProvidersProps {
@@ -16,7 +17,9 @@ export default function Providers({ children }: ProvidersProps) {
             <CssBaseline />
             <AuthProvider>
                 <ProfileProvider>
-                    <SelectedDateProvider>{children}</SelectedDateProvider>
+                    <SelectedDateProvider>
+                        <DiceProvider>{children}</DiceProvider>
+                    </SelectedDateProvider>
                 </ProfileProvider>
             </AuthProvider>
         </ThemeProvider>

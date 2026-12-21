@@ -6,6 +6,7 @@
 
 import time
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from typing import Iterable
 
 from app.clients.signals import CategorySignal
@@ -31,6 +32,10 @@ TOPIC_FEEDBACK_ENABLED = True
 TOPIC_VOTE_WEIGHT = 0.5
 TOPIC_VOTE_CAP = 1.5
 
+# E. Затухание голосов во времени: через 30 дней вес голоса вдвое меньше.
+# Свежий дизлайк влияет сильно, старый постепенно отпускает.
+VOTE_HALF_LIFE_DAYS = 30.0
+
 # Сколько причин показывать на карточку
 MAX_REASONS = 3
 
@@ -47,44 +52,83 @@ class FeedbackSummary:
     """Голоса пользователя, сведённые для ранжирования."""
 
     votes_by_url: dict[str, str] = field(default_factory=dict)
-    # Сумма голосов по источнику (+1 интересно, -1 не интересно)
+    # Коэффициент затухания голоса самой статьи (1.0 - только что, ->0 - давно)
+    factor_by_url: dict[str, float] = field(default_factory=dict)
+    # Сумма голосов по источнику (+1 интересно, -1 не интересно), без затухания
     source_raw: dict[str, float] = field(default_factory=dict)
     # То же по категории статьи на момент голоса
     category_raw: dict[str, float] = field(default_factory=dict)
+    # Суммы с затуханием по времени: их использует ранжирование
+    source_decayed: dict[str, float] = field(default_factory=dict)
+    category_decayed: dict[str, float] = field(default_factory=dict)
 
 
 def vote_delta(vote: str) -> float:
     return 1.0 if vote == INTERESTING else -1.0
 
 
+def decay_factor(at: datetime | None, now: datetime | None) -> float:
+    """Вес голоса по его возрасту: 1.0 сейчас, 0.5 через полураспад.
+
+    Без отметки времени (старые данные, тесты) голос считается свежим.
+    """
+    if at is None or now is None:
+        return 1.0
+
+    if at.tzinfo is None:
+        at = at.replace(tzinfo=timezone.utc)
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=timezone.utc)
+
+    age_days = max((now - at).total_seconds() / 86400.0, 0.0)
+    return 0.5 ** (age_days / VOTE_HALF_LIFE_DAYS)
+
+
 def summarize_feedback(
     votes: Iterable[NewsFeedback] = (),
-    aggregates: Iterable[tuple[str, str | None, str]] | None = None,
+    aggregates: Iterable[NewsFeedback | tuple[str, str | None, str]] | None = None,
+    now: datetime | None = None,
 ) -> FeedbackSummary:
     """Сводит голоса: votes дают my_vote по URL, aggregates - суммы.
 
-    aggregates (source, category, vote) - все голоса пользователя,
-    полученные отдельным запросом. Если не переданы, берутся из votes.
+    aggregates - все голоса пользователя (объекты NewsFeedback или
+    кортежи (source, category, vote)). С отметкой времени голоса
+    затухают по возрасту: через VOTE_HALF_LIFE_DAYS вес вдвое меньше.
+    Сырые суммы сохраняются рядом с затухшими для панели персонализации.
     """
     votes = list(votes)
 
-    rows = (
-        list(aggregates)
-        if aggregates is not None
-        else [(vote.source, vote.category, vote.vote) for vote in votes]
-    )
+    rows: list[tuple[str, str | None, str, datetime | None]] = []
+
+    if aggregates is None:
+        for vote in votes:
+            rows.append((vote.source, vote.category, vote.vote, vote.updated_at))
+    else:
+        for item in aggregates:
+            if isinstance(item, NewsFeedback):
+                rows.append((item.source, item.category, item.vote, item.updated_at))
+            else:
+                source, category, vote = item
+                rows.append((source, category, vote, None))
 
     summary = FeedbackSummary(
         votes_by_url={vote.article_url: vote.vote for vote in votes},
+        factor_by_url={
+            vote.article_url: decay_factor(vote.updated_at, now) for vote in votes
+        },
     )
 
-    for source, category, vote in rows:
+    for source, category, vote, at in rows:
         delta = vote_delta(vote)
+        decayed = delta * decay_factor(at, now)
+
         summary.source_raw[source] = summary.source_raw.get(source, 0.0) + delta
+        summary.source_decayed[source] = summary.source_decayed.get(source, 0.0) + decayed
 
         if category:
-            summary.category_raw[category] = (
-                summary.category_raw.get(category, 0.0) + delta
+            summary.category_raw[category] = summary.category_raw.get(category, 0.0) + delta
+            summary.category_decayed[category] = (
+                summary.category_decayed.get(category, 0.0) + decayed
             )
 
     return summary
@@ -225,21 +269,26 @@ def score_article(
                 )
             )
 
-    # C. Голос по статье
+    # C. Голос по статье (с затуханием по возрасту голоса)
     own_vote = feedback.votes_by_url.get(article.url)
+    own_factor = feedback.factor_by_url.get(article.url, 1.0)
+
     if own_vote == INTERESTING:
         contributions.append(
-            (ARTICLE_INTERESTING_BONUS, "you marked this as interesting")
+            (ARTICLE_INTERESTING_BONUS * own_factor, "you marked this as interesting")
         )
     elif own_vote == NOT_INTERESTING:
         contributions.append(
-            (ARTICLE_NOT_INTERESTING_PENALTY, "you marked this as not interesting")
+            (
+                ARTICLE_NOT_INTERESTING_PENALTY * own_factor,
+                "you marked this as not interesting",
+            )
         )
 
     # C. Симпатия к источнику: голос самой статьи в сумму не входит
-    own_delta = vote_delta(own_vote) if own_vote else 0.0
+    own_delta = vote_delta(own_vote) * own_factor if own_vote else 0.0
     source_bonus = clamp(
-        (feedback.source_raw.get(article.source, 0.0) - own_delta) * SOURCE_VOTE_WEIGHT,
+        (feedback.source_decayed.get(article.source, 0.0) - own_delta) * SOURCE_VOTE_WEIGHT,
         -SOURCE_VOTE_CAP,
         SOURCE_VOTE_CAP,
     )
@@ -257,7 +306,7 @@ def score_article(
         by_category: dict[str, float] = {}
 
         for category in article_categories(article, interests, signals, weights):
-            raw = feedback.category_raw.get(category, 0.0)
+            raw = feedback.category_decayed.get(category, 0.0)
             if raw == 0:
                 continue
             by_category[category] = clamp(
@@ -300,16 +349,17 @@ def rank_articles(
     interests: list[str],
     signals: list[CategorySignal],
     votes: Iterable[NewsFeedback] = (),
-    aggregates: Iterable[tuple[str, str | None, str]] | None = None,
+    aggregates: Iterable[NewsFeedback | tuple[str, str | None, str]] | None = None,
+    now: datetime | None = None,
 ) -> list[tuple[NewsArticle, float, list[str]]]:
     """Статьи, отсортированные по релевантности (новые впереди при равенстве).
 
     Чистая функция: все сигналы приходят аргументами, без БД и сети.
     Без голосов результат совпадает с ранжированием только по интересам
-    и привычкам.
+    и привычкам. now включает затухание голосов по возрасту.
     """
     weights = category_weight(signals)
-    feedback = summarize_feedback(votes, aggregates)
+    feedback = summarize_feedback(votes, aggregates, now=now)
 
     scored = [
         (article, *score_article(article, interests, weights, signals, feedback))
@@ -319,6 +369,115 @@ def rank_articles(
     scored.sort(key=lambda item: (item[1], item[0].seen_at), reverse=True)
 
     return scored
+
+
+# ── Снимок персонализации (панель) ──────────────────────────────────────
+
+
+@dataclass
+class WeightRow:
+    """Вес одного источника сигнала: как накапливался и что дал в очках."""
+
+    name: str
+    # Сырая сумма голосов (+1 интересно, -1 не интересно)
+    raw: float
+    # То же с затуханием по возрасту голосов
+    decayed: float
+    # Итоговый вклад в очко статьи (после множителя и кэпа)
+    applied: float
+
+
+@dataclass
+class VoteEvent:
+    """Один голос пользователя для ленты событий панели."""
+
+    title: str
+    source: str
+    category: str | None
+    vote: str
+    at: datetime | None
+    # Текущий вес голоса: 1.0 свежий, 0.5 через полураспад
+    factor: float
+
+
+@dataclass
+class PersonalizationSnapshot:
+    interests: list[str]
+    signals: list[CategorySignal]
+    sources: list[WeightRow]
+    categories: list[WeightRow]
+    events: list[VoteEvent]
+
+
+def weight_config() -> dict[str, float]:
+    """Текущие константы ранжирования: их показывает панель."""
+    return {
+        "interest_match_weight": INTEREST_MATCH_WEIGHT,
+        "habit_match_weight": HABIT_MATCH_WEIGHT,
+        "article_interesting_bonus": ARTICLE_INTERESTING_BONUS,
+        "article_not_interesting_penalty": ARTICLE_NOT_INTERESTING_PENALTY,
+        "source_vote_weight": SOURCE_VOTE_WEIGHT,
+        "source_vote_cap": SOURCE_VOTE_CAP,
+        "topic_vote_weight": TOPIC_VOTE_WEIGHT,
+        "topic_vote_cap": TOPIC_VOTE_CAP,
+        "vote_half_life_days": VOTE_HALF_LIFE_DAYS,
+    }
+
+
+def build_snapshot(
+    interests: list[str],
+    signals: list[CategorySignal],
+    votes: Iterable[NewsFeedback] = (),
+    now: datetime | None = None,
+) -> PersonalizationSnapshot:
+    """Снимок сигналов пользователя: что влияет на ленту прямо сейчас."""
+    votes = list(votes)
+    feedback = summarize_feedback(votes, aggregates=None, now=now)
+
+    sources = [
+        WeightRow(
+            name=source,
+            raw=feedback.source_raw[source],
+            decayed=decayed,
+            applied=clamp(decayed * SOURCE_VOTE_WEIGHT, -SOURCE_VOTE_CAP, SOURCE_VOTE_CAP),
+        )
+        for source, decayed in feedback.source_decayed.items()
+    ]
+    sources.sort(key=lambda row: abs(row.decayed), reverse=True)
+
+    categories = [
+        WeightRow(
+            name=category,
+            raw=feedback.category_raw[category],
+            decayed=decayed,
+            applied=clamp(decayed * TOPIC_VOTE_WEIGHT, -TOPIC_VOTE_CAP, TOPIC_VOTE_CAP)
+            if TOPIC_FEEDBACK_ENABLED
+            else 0.0,
+        )
+        for category, decayed in feedback.category_decayed.items()
+    ]
+    categories.sort(key=lambda row: abs(row.decayed), reverse=True)
+
+    events = [
+        VoteEvent(
+            title=vote.article_title,
+            source=vote.source,
+            category=vote.category,
+            vote=vote.vote,
+            at=vote.updated_at,
+            factor=decay_factor(vote.updated_at, now),
+        )
+        for vote in votes
+    ]
+    events.sort(key=lambda event: event.at or datetime.min.replace(tzinfo=timezone.utc))
+
+    return PersonalizationSnapshot(
+        interests=list(interests),
+        signals=list(signals),
+        sources=sources,
+        categories=categories,
+        events=events,
+    )
 
 
 # ── Кэш сигналов ──────────────────────────────────────────────────────────

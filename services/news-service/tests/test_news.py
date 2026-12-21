@@ -468,3 +468,33 @@ async def test_feedback_api_requires_auth_and_404(session):
             assert "not found" in missing.json()["detail"].lower()
     finally:
         app.dependency_overrides.clear()
+
+
+async def test_personalization_api(session):
+    from app.db.database import get_async_session
+    from app.main import app
+
+    async def override_session():
+        yield session
+
+    app.dependency_overrides[get_async_session] = override_session
+
+    try:
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app),
+            base_url="http://test",
+        ) as client:
+            assert (await client.get("/news/personalization")).status_code == 401
+
+            response = await client.get(
+                "/news/personalization",
+                headers={"X-User-Id": USER_ID},
+            )
+
+        assert response.status_code == 200
+        body = response.json()
+        assert body["weights"]["vote_half_life_days"] > 0
+        assert body["sources"] == []
+        assert body["events"] == []
+    finally:
+        app.dependency_overrides.clear()
