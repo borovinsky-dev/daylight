@@ -26,11 +26,12 @@
 - **Git** - скачать на официальном сайте.
 - **git clone https://github.com/borovinsky-dev/daylight.git - клонирования репозитория.**
 - **cd daylight - перейти в корень проекта.**
-- **настроить .env-файлы как в .env.example - настройка переменнных окружения.**
+- **настроить .env-файлы как в .env.example - настройка переменнных окружения. Для экономии времени можно использовать значения JWT_SECRET_KEY и INTERNAL_TOKEN из .env.example. После заполнения переименовать каждый .env.example в .env. **
 - **docker compose config - проверка корневого docker-compose файла.**
 - **docker compose up --build -d - запуск контейнеров.**
+- **после первого запуска загрузка новостей может занять до 10 минут. Это связано с ожиданием ответа от внешнего API новостей. Дождитесь завершения загрузки — повторно запускать приложение не требуется.**
 # Проверка
-#### Приложение открывается по адресу http://localhost/.
+### Приложение открывается по адресу http://localhost/.
 Поскольку полноценное тестирование каждого отдельного сервиса требует значительного времени, ниже представлено краткое описание основных функциональных блоков приложения Daylight, на которые стоит обратить внимание при проверке:
 1. Новости и интересы — персонализированная новостная лента, управление интересами пользователя и подбор актуальных материалов.
 2. Календарь и привычки — планирование событий, работа с календарём и отслеживание повседневных привычек.
@@ -176,6 +177,10 @@
 11. **Отрицательный score возможен**, например сильный Dislike `-5.0` может опустить статью ниже статьи с `score 0`.
 12. **Причины в API ограничены тремя строками** через `MAX_REASONS = 3`, но в debug-режиме отдаются все вклады.
 
+### 5. Сброс адаптаций
+1. **docker compose down -v - полностью очищает контейнеры.**
+2. **docker ompose up -d --build - пересобирает контейнеры.**
+
 ## Архитектура и стек технологий
 
 ### Frontend
@@ -192,7 +197,7 @@
 - **httpx** — HTTP-клиенты для внутренних запросов (identity, calendar, GDELT)
 - **pytest + pytest-asyncio** — тесты всех сервисов
 
-### DevOps
+### Infrastructure
 - **Docker Compose** — 6 микросервисов + nginx + postgres на каждый сервис
 - **Nginx** — reverse proxy, статика SPA, `/api/` → API Gateway
 - **PostgreSQL 16** — отдельная БД на каждый сервис (port 5432 → 5434/5436/5437/5438/8003)
@@ -205,9 +210,9 @@
 |---|---|---|---|
 | **api-gateway** | 8000 | AGGREGATOR | `/api/*` → внутренние сервисы, authmiddleware (`X-User-Id`), proxy |
 | **identity-service** | 8001 | AUTH | `/auth/login`, `/auth/refresh`, `/auth/me`, `/internal/users/{id}/interests`, `/internal/users/{id}/signals` |
-| **calendar-service** | 8002 | CALENDAR | `/habits`, `/habits/{id}`, `/habits/{id}/marks/{date}`, `/internal/users/{id}/signals` |
-| **entertainment-service** | 8003 | ENTERTAINMENT | `/dice`, `/horoscope`, `/tarot` |
-| **news-service** | 8000 | NEWS | `/news`, `/news/personalization`, `/news/debug/*` (DEBUG=true) |
+| **calendar-service** | - | CALENDAR | `/habits`, `/habits/{id}`, `/habits/{id}/marks/{date}`, `/internal/users/{id}/signals` |
+| **entertainment-service** | 8002 | ENTERTAINMENT | `/dice`, `/horoscope`, `/tarot` |
+| **news-service** | 8003 | NEWS | `/news`, `/news/personalization`, `/news/debug/*` (DEBUG=true) |
 | **nginx** | 80 | EDGE | SPA, proxy `/api/*` → api-gateway |
 
 ### Ключевые архитектурные решения
@@ -234,19 +239,9 @@
 - **Ключ:** не нужен
 - **Назначение:** гороскопы на день/неделю/месяц по знаку зодиака. Используется в `entertainment-service` через `HoroscopeAPIClient`.
 
-### Таро API
+### tароt API (таро)
 - **Ключ:** не нужен
-- **Назначение:** карта дня (1 из 78 карт). Используется в `entertainment-service` через `tarot_api.py`.
-
-### Identity Service (внутренний)
-- **URL:** `GET /internal/users/{id}/interests`, `GET /internal/users/{id}/signals`
-- **Ключ:** `X-Internal-Token` (общий секрет между сервисами)
-- **Назначение:** интересы пользователя и сигналы привычек для персонализации новостей. Читаются `news-service` при каждом запросе ленты.
-
-### Calendar Service (внутренний)
-- **URL:** `GET /internal/users/{id}/signals?days=7`
-- **Ключ:** `X-Internal-Token` (общий секрет между сервисами)
-- **Назначение:** категории привычек и количество отметок за последние 7 дней. Используются для подсчёта весов в ленте новостей.
+- **Назначение:** карта дня (1 из 78 карт). Использовались статические файлы изображений карт таро с https://github.com/krates98/tarotcardapi. 
 
 ## Логика приложения
 
@@ -277,9 +272,9 @@
 ### Развлечения
 - `/dice` — бросок кубика 1–6.
 - `/horoscope` — гороскоп по знаку зодиака.
-- `/tarot` — карта дня (1 из 78 карт).
+- `/tarot` — недельный расклад для пользователя, состоящий из 3 карт.
 
-### Personalization (Overview)
+### Overview
 - Страница `/personalization` — панель текущих весов:
   - Constants: `interest_match_weight`, `habit_match_weight`, `article_interesting_bonus`, `article_not_interesting_penalty`, `source_vote_weight`, `source_vote_cap`, `topic_vote_weight`, `topic_vote_cap`, `vote_half_life_days`.
   - Interests + Habits (marks/weight).
@@ -288,6 +283,16 @@
   - Vote history: список голосов с фактором затухания (бар длины factor%).
   - Half-life: 30 дней.
 
-### Настройки и профиль
-- Тема (light/dark), язык, уведомления.
-- `/auth/me` — email, имя, интересы.
+### Настройки аккаунта и профиля
+- `/auth/me` — email,username, имя, фамилия, интересы, день рождения, на основе которого формируется гороскоп.
+
+## История работы с ИИ
+
+Проект разрабатывался в паре с ИИ-ассистентом в IDE (Claude Code).
+
+- **Основная модель:** Claude Opus 5.5 (Anthropic).
+- **Период работы:** 14–23 декабря 2026 года.
+- **Роль ИИ:** архитектура микросервисов, код backend и frontend, персонализация новостей, отладка, ревью и документация.
+- **Журналы запросов из 2 частей:** [docs/promts/prompts.md](./docs/promts/prompts.md), [docs/promts/prompts_1.md](./docs/promts/promts_1.md) — полный экспорт пользовательских сообщений из сессий Claude Code.
+- **Скрипт экспорта:** [docs/promts/export-prompts_opus_5_2.ps1](./docs/promts/export-prompts_opus_5_2.ps1)
+
