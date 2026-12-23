@@ -13,6 +13,7 @@ import CalendarMonthRounded from '@mui/icons-material/CalendarMonthRounded';
 import NewspaperRounded from '@mui/icons-material/NewspaperRounded';
 import InsightsRounded from '@mui/icons-material/InsightsRounded';
 import PersonRounded from '@mui/icons-material/PersonRounded';
+import ScienceRounded from '@mui/icons-material/ScienceRounded';
 
 // Плавающая панель навигации: свёрнута до иконок, раскрывается при наведении.
 const RAIL_WIDTH = 64;
@@ -30,9 +31,14 @@ const navItems: NavItem[] = [
     { label: 'Calendar', to: '/calendar', icon: <CalendarMonthRounded fontSize="small" /> },
     { label: 'News', to: '/news', icon: <NewspaperRounded fontSize="small" /> },
     {
-        label: 'Personalization',
+        label: 'Overview',
         to: '/personalization',
         icon: <InsightsRounded fontSize="small" />,
+    },
+    {
+        label: 'Lab',
+        to: '/personalization-lab',
+        icon: <ScienceRounded fontSize="small" />,
     },
     { label: 'My profile', to: '/profile', icon: <PersonRounded fontSize="small" /> },
 ];

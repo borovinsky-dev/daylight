@@ -3,6 +3,7 @@
 import asyncio
 import logging
 from datetime import datetime, timedelta, timezone
+from typing import Dict
 from urllib.parse import urlparse
 from uuid import UUID
 
@@ -15,12 +16,25 @@ from app.clients.signals import SignalsClient
 from app.core.config import settings
 from app.models.news import NewsArticle, NewsFeedback
 from app.repositories.news import NewsRepository
+from app.schemas.debug import (
+    DecayDebugOut,
+    RankedArticleDebugOut,
+    SimulationOut,
+    SignalsDebugOut,
+)
 from app.schemas.news import NewsItemOut, NewsListOut
 from app.services.personalization import (
+    ARTICLE_INTERESTING_BONUS,
+    ARTICLE_NOT_INTERESTING_PENALTY,
     SignalsCache,
+    VOTE_HALF_LIFE_DAYS,
     article_category,
     build_snapshot,
+    category_interests,
+    category_weight,
+    decay_factor,
     rank_articles,
+    summarize_feedback,
     weight_config,
 )
 
@@ -176,6 +190,294 @@ class NewsService:
             signals = await self.signals_client.fetch(user_id, settings.signals_days)
             self.signals_cache.put(user_id, signals)
         return signals
+
+    # ── Personalization Lab: диагностика ─────────────────────────────────
+    # Все методы переиспользуют существующие функции ранжирования и
+    # репозитории: никакой параллельной реализации алгоритма.
+
+    async def _fetch_debug_triple(self, user_id: str):
+        """Общие данные для debug-эндпоинтов: сигналы, интересы, голоса."""
+        user_uuid = UUID(user_id)
+        signals_task = self._get_signals(user_id)
+        interests_task = self.interests_client.fetch(user_id)
+        signals, (interests, interests_available) = await asyncio.gather(
+            signals_task,
+            interests_task,
+        )
+        all_votes = await self.repository.get_votes(user_uuid)
+        return interests, interests_available, signals, all_votes
+
+    def _ranked_debug_rows(
+        self,
+        ranked: list,
+        limit: int,
+    ) -> list[RankedArticleDebugOut]:
+        """Превращает результат rank_articles(detail=True) в API-ответ."""
+        rows: list[RankedArticleDebugOut] = []
+        for idx, (article, score, contributions) in enumerate(ranked[:limit]):
+            rows.append(
+                RankedArticleDebugOut(
+                    id=article.id,
+                    title=article.title,
+                    url=article.url,
+                    source=article.source,
+                    seen_at=article.seen_at,
+                    score=round(score, 2),
+                    position=idx + 1,
+                    contributions=[
+                        {
+                            "amount": round(c.amount, 2),
+                            "reason": c.reason,
+                            "matched": list(c.matched),
+                            "coefficient": round(c.coefficient, 3),
+                            "source": c.source,
+                            "kind": c.kind,
+                        }
+                        for c in sorted(
+                            contributions, key=lambda c: c.amount, reverse=True
+                        )
+                    ],
+                    reasons=[c.reason for c in contributions[:3]],
+                )
+            )
+        return rows
+
+    async def debug_ranking(
+        self,
+        user_id: str,
+        limit: int,
+    ) -> list[RankedArticleDebugOut]:
+        """Подробный рейтинг новостей: score и полная расшифровка вкладов."""
+        user_uuid = UUID(user_id)
+        interests, interests_available, signals, all_votes = await self._fetch_debug_triple(
+            user_id
+        )
+
+        articles = await self.repository.list_recent(min(50, max(limit, limit * 2)))
+        votes = await self.repository.get_votes(user_uuid, [a.url for a in articles])
+
+        ranked = rank_articles(
+            articles,
+            interests,
+            signals,
+            votes=votes,
+            aggregates=all_votes,
+            now=utcnow(),
+            detail=True,
+        )
+
+        return self._ranked_debug_rows(ranked, limit)
+
+    async def debug_signals(self, user_id: str) -> dict:
+        """Сигналы пользователя: интересы, привычки, обратная связь — с деталями."""
+        interests, interests_available, signals, all_votes = await self._fetch_debug_triple(
+            user_id
+        )
+        user_uuid = UUID(user_id)
+
+        # Совпадения интересов с текущим кэшем новостей
+        articles = await self.repository.list_recent(50)
+        interest_matches: list[dict] = []
+        for interest in interests:
+            matching_ids = [
+                article.id
+                for article in articles
+                if interest.casefold()
+                in f"{article.title} {article.source}".casefold().split()
+            ]
+            if matching_ids:
+                interest_matches.append(
+                    {"interest": interest, "article_ids": matching_ids}
+                )
+
+        # Привычки: вес = marks / maxMarks по формуле существующей
+        max_marks = max((s.marks for s in signals), default=0)
+        habits = []
+        for signal in signals:
+            habits.append(
+                {
+                    "category": signal.category,
+                    "marks": signal.marks,
+                    "max_marks": max_marks,
+                    "weight": round(signal.marks / max_marks, 3) if max_marks else 0.0,
+                    "mapping": list(category_interests(signal.category)),
+                    "habits": signal.habits,
+                }
+            )
+        habits.sort(key=lambda h: h["weight"], reverse=True)
+
+        # Обратная связь: голоса и их текущий вклад
+        feedback = summarize_feedback(all_votes, aggregates=None, now=utcnow())
+
+        events = [
+            {
+                "article_url": v.article_url,
+                "title": v.article_title,
+                "vote": v.vote,
+                "category": v.category,
+                "factor": round(feedback.factor_by_url.get(v.article_url, 1.0), 3),
+                "age_days": max(
+                    (utcnow() - as_utc(v.updated_at)).total_seconds() / 86400.0, 0.0
+                )
+                if v.updated_at
+                else 0.0,
+            }
+            for v in all_votes
+        ]
+
+        return {
+            "interests": interests,
+            "interests_available": interests_available,
+            "interest_matches": interest_matches,
+            "habits": habits,
+            "feedback": {
+                "like_count": sum(1 for v in all_votes if v.vote == "interesting"),
+                "dislike_count": sum(1 for v in all_votes if v.vote == "not_interesting"),
+                "source_prefs": {
+                    source: round(raw, 3)
+                    for source, raw in sorted(
+                        feedback.source_raw.items(),
+                        key=lambda kv: abs(kv[1]),
+                        reverse=True,
+                    )
+                },
+                "topic_prefs": {
+                    topic: round(raw, 3)
+                    for topic, raw in sorted(
+                        feedback.category_decayed.items(),
+                        key=lambda kv: abs(kv[1]),
+                        reverse=True,
+                    )
+                },
+                "decay_half_life_days": VOTE_HALF_LIFE_DAYS,
+            },
+            "events": events,
+        }
+
+    async def debug_decay(self, user_id: str) -> list[DecayDebugOut]:
+        """История голосов и их затухание — с текущим вкладом в score."""
+        user_uuid = UUID(user_id)
+        votes = await self.repository.get_votes(user_uuid)
+        now = utcnow()
+        rows: list[DecayDebugOut] = []
+
+        for vote in votes:
+            factor = decay_factor(vote.updated_at, now)
+            age_days = (
+                max((now - as_utc(vote.updated_at)).total_seconds() / 86400.0, 0.0)
+                if vote.updated_at
+                else 0.0
+            )
+            delta = 1.0 if vote.vote == "interesting" else -1.0
+            original = (
+                ARTICLE_INTERESTING_BONUS * factor
+                if vote.vote == "interesting"
+                else ARTICLE_NOT_INTERESTING_PENALTY * factor
+            )
+            rows.append(
+                DecayDebugOut(
+                    article_url=vote.article_url,
+                    vote=vote.vote,
+                    age_days=round(age_days, 2),
+                    factor=round(factor, 4),
+                    current_contribution=round(delta * factor, 3),
+                    original_contribution=round(original, 2),
+                )
+            )
+
+        rows.sort(key=lambda r: r.age_days)
+        return rows
+
+    async def simulate_personalization(
+        self,
+        user_id: str,
+        toggles: Dict[str, bool],
+        age_days: int = 0,
+    ) -> SimulationOut:
+        """Временная пересчётка: как изменение предпочтений влияет на рейтинг.
+
+        Ничего в БД не сохраняется. Отключение сигнала = убранные из данных
+        вклады (интерес/привычка/голос/источник/тема). Возраст голосов меняется
+        через `now`: голосы деактивируются на age_days дней, что сдвигает
+        затухание, и пересчитывается score.
+        """
+        interests, interests_available, signals, all_votes = await self._fetch_debug_triple(
+            user_id
+        )
+
+        # Включаем/выключаем сигналы по переданным переключателям.
+        # toggles: interests, habits, votes, source, topic (True = отключён)
+        simulated_interests = [] if toggles.get("interests") else interests
+        simulated_signals = [] if toggles.get("habits") else signals
+
+        # Голос самой статьи отключается, если включён toggle "votes".
+        # Скрываем голоса по URL статьи из `votes` (сам вклад), но агрегаты
+        # остаются — симпатия к источнику/теме живёт по умолчанию.
+        if toggles.get("votes"):
+            filtered_votes = []
+        else:
+            filtered_votes = all_votes
+
+        # age_days: голоса "стареют" на заданное количество дней, чтобы
+        # пересчитать затухание. Простая симуляция — `now` двигаем вперёд.
+        effective_now = utcnow() + timedelta(days=age_days)
+
+        # Для симуляции симпатии к источнику и теме нужен суммарный агрегат голосов.
+        # Отключение "source"/"topic" — это не вычитание источников, а полное
+        # подавление вкладов: их вклад не должен попасть в score статьи.
+        # Делается это через filter в _ranked_debug_rows — score пересчитывается
+        # ниже, но вклады с kind="source"/"topic" выкидываем из итоговой суммы.
+        user_uuid = UUID(user_id)
+        articles = await self.repository.list_recent(50)
+
+        # Голос по текущим статьям
+        votes = await self.repository.get_votes(user_uuid, [a.url for a in articles])
+        if toggles.get("votes"):
+            votes = []
+            # Агрегаты (источник/тема) для агрегатных вкладов берём без голоса статьи
+            # — votes уже пустые, но `aggregates` — это все голоса пользователя.
+            # Для полного отключения source/topic мы не можем удалять их из агрегатов,
+            # поэтому отключаем поле «source»/«topic» в результирующем наборе строк.
+
+        aggregate_votes = all_votes if not toggles.get("source") and not toggles.get("topic") else []
+
+        ranked = rank_articles(
+            articles,
+            simulated_interests,
+            simulated_signals,
+            votes=votes,
+            aggregates=aggregate_votes,
+            now=effective_now,
+            detail=True,
+        )
+
+        # Подавление вкладов source/topic при toggles
+        rows: list = []
+        for article, score, contributions in ranked[:50]:
+            kept = [
+                c
+                for c in contributions
+                if not (
+                    (toggles.get("source") and c.kind == "source")
+                    or (toggles.get("topic") and c.kind == "topic")
+                )
+            ]
+            filtered_score = sum(c.amount for c in kept)
+            rows.append((article, filtered_score, kept))
+
+        # Пересортируем по filtered_score, чтобы позиции отражали новые вклады
+        rows.sort(key=lambda item: (item[1], item[0].seen_at), reverse=True)
+
+        return SimulationOut(
+            user_id=str(user_id),
+            toggles=toggles,
+            articles=self._ranked_debug_rows(rows, limit=50),
+            explanation=(
+                "Signals off: "
+                + (", ".join(k for k, v in toggles.items() if v) or "none")
+                + (f"; votes aged +{age_days}d" if age_days else "")
+            ),
+        )
 
     async def refresh_if_due(self) -> bool:
         """Обновляет кэш, если он протух и нет активной паузы после ошибки.

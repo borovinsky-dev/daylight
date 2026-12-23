@@ -88,3 +88,102 @@ export interface Personalization {
 export async function getPersonalization(): Promise<Personalization> {
     return apiRequest<Personalization>('/news/personalization')
 }
+
+// ── Personalization Lab: Debug API ───────────────────────────────────────
+
+export interface SignalContribution {
+    amount: number
+    reason: string
+    matched: string[]
+    coefficient: number
+    source: string | null
+    kind: 'interest' | 'habit' | 'article_vote' | 'source' | 'topic' | null
+}
+
+export interface RankedArticleDebug {
+    id: number
+    title: string
+    url: string
+    source: string
+    seen_at: string
+    score: number
+    position: number
+    contributions: SignalContribution[]
+    reasons: string[]
+}
+
+export interface SignalsDebug {
+    interests: string[]
+    interests_available: boolean
+    interest_matches: Array<{ interest: string; article_ids: number[] }>
+    habits: Array<{
+        category: string
+        marks: number
+        max_marks: number
+        weight: number
+        mapping: string[]
+        habits: string[]
+    }>
+    feedback: {
+        like_count: number
+        dislike_count: number
+        source_prefs: Record<string, number>
+        topic_prefs: Record<string, number>
+        decay_half_life_days: number
+    }
+    events: Array<{
+        article_url: string
+        title: string
+        vote: NewsVote
+        category: string | null
+        factor: number
+        age_days: number
+    }>
+}
+
+export interface DecayDebug {
+    article_url: string
+    vote: NewsVote
+    age_days: number
+    factor: number
+    current_contribution: number
+    original_contribution: number
+}
+
+export interface SimulationRequest {
+    toggles: Record<string, boolean>
+    age_days: number
+}
+
+export interface SimulationResponse {
+    user_id: string
+    toggles: Record<string, boolean>
+    articles: RankedArticleDebug[]
+    explanation: string
+}
+
+// Подробный рейтинг новостей с расшифровкой вкладов.
+export async function getDebugRanking(limit = 20): Promise<RankedArticleDebug[]> {
+    return apiRequest<RankedArticleDebug[]>(`/news/debug/ranking?limit=${limit}`)
+}
+
+// Сигналы пользователя: интересы, привычки, обратная связь.
+export async function getDebugSignals(): Promise<SignalsDebug> {
+    return apiRequest<SignalsDebug>('/news/debug/signals')
+}
+
+// Затухание голосов.
+export async function getDebugDecay(): Promise<DecayDebug[]> {
+    return apiRequest<DecayDebug[]>('/news/debug/decay')
+}
+
+// Симуляция: как отключение сигналов меняет рейтинг.
+export async function postSimulation(
+    toggles: Record<string, boolean>,
+    age_days: number,
+): Promise<SimulationResponse> {
+    return apiRequest<SimulationResponse>('/news/debug/simulate', {
+        method: 'POST',
+        body: JSON.stringify({ toggles, age_days }),
+    })
+}

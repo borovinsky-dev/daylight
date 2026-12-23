@@ -231,26 +231,55 @@ def article_category(
 # ── Скоринг ──────────────────────────────────────────────────────────────
 
 
+@dataclass
+class SignalContribution:
+    """Один вклад в итоговый score статьи.
+
+    amount  - начисленные/списанные баллы
+    reason  - текстовая причина
+    matched - совпавшие интересы или категории (если есть)
+    coefficient - применённый коэффициент веса
+    source  - источник или тема, к которой относится вклад
+    kind    - тип сигнала: interest | habit | article_vote | source | topic
+              (Personalization Lab отключает сигналы по этому полю)
+    """
+
+    amount: float
+    reason: str
+    matched: tuple[str, ...] = field(default_factory=tuple)
+    coefficient: float = 1.0
+    source: str | None = None
+    kind: str = "interest"
+
+
 def score_article(
     article: NewsArticle,
     interests: list[str],
     weights: dict[str, float],
     signals: list[CategorySignal],
     feedback: FeedbackSummary | None = None,
-) -> tuple[float, list[str]]:
-    """Оценка статьи и причины в порядке вклада (не больше MAX_REASONS)."""
+    detail: bool = False,
+) -> tuple[float, list] | tuple[float, list[SignalContribution]]:
+    """Оценка статьи и причины в порядке вклада (не больше MAX_REASONS).
+
+    При detail=True возвращает структурированные вклады SignalContribution,
+    чтобы debug-эндпоинты Personalization Lab могли показать каждый сигнал отдельно.
+    При detail=False возвращает прежний формат (score, list[str]).
+    """
     feedback = feedback or FeedbackSummary()
 
-    # (вклад, причина)
-    contributions: list[tuple[float, str]] = []
+    contributions: list[SignalContribution] = []
 
     # A. Интересы
     matched = interests_matched(article, interests)
     if matched:
         contributions.append(
-            (
-                INTEREST_MATCH_WEIGHT * len(matched),
-                f"matches your interests: {', '.join(matched)}",
+            SignalContribution(
+                amount=INTEREST_MATCH_WEIGHT * len(matched),
+                reason=f"matches your interests: {', '.join(matched)}",
+                matched=tuple(matched),
+                coefficient=INTEREST_MATCH_WEIGHT,
+                kind="interest",
             )
         )
 
@@ -263,9 +292,12 @@ def score_article(
 
         if any(topic in haystack for topic in category_interests(signal.category)):
             contributions.append(
-                (
-                    HABIT_MATCH_WEIGHT * weight,
-                    f"you often mark {signal.category} habits",
+                SignalContribution(
+                    amount=HABIT_MATCH_WEIGHT * weight,
+                    reason=f"you often mark {signal.category} habits",
+                    matched=(signal.category,),
+                    coefficient=HABIT_MATCH_WEIGHT * weight,
+                    kind="habit",
                 )
             )
 
@@ -275,13 +307,20 @@ def score_article(
 
     if own_vote == INTERESTING:
         contributions.append(
-            (ARTICLE_INTERESTING_BONUS * own_factor, "you marked this as interesting")
+            SignalContribution(
+                amount=ARTICLE_INTERESTING_BONUS * own_factor,
+                reason="you marked this as interesting",
+                coefficient=ARTICLE_INTERESTING_BONUS * own_factor,
+                kind="article_vote",
+            )
         )
     elif own_vote == NOT_INTERESTING:
         contributions.append(
-            (
-                ARTICLE_NOT_INTERESTING_PENALTY * own_factor,
-                "you marked this as not interesting",
+            SignalContribution(
+                amount=ARTICLE_NOT_INTERESTING_PENALTY * own_factor,
+                reason="you marked this as not interesting",
+                coefficient=ARTICLE_NOT_INTERESTING_PENALTY * own_factor,
+                kind="article_vote",
             )
         )
 
@@ -294,11 +333,23 @@ def score_article(
     )
     if source_bonus > 0:
         contributions.append(
-            (source_bonus, "you liked similar stories from this source")
+            SignalContribution(
+                amount=source_bonus,
+                reason="you liked similar stories from this source",
+                coefficient=SOURCE_VOTE_WEIGHT,
+                source=article.source,
+                kind="source",
+            )
         )
     elif source_bonus < 0:
         contributions.append(
-            (source_bonus, "you disliked similar stories from this source")
+            SignalContribution(
+                amount=source_bonus,
+                reason="you disliked similar stories from this source",
+                coefficient=SOURCE_VOTE_WEIGHT,
+                source=article.source,
+                kind="source",
+            )
         )
 
     # D. Обратная связь по теме
@@ -327,21 +378,36 @@ def score_article(
 
             if topic_bonus > 0:
                 contributions.append(
-                    (topic_bonus, f"you tend to like {topic_label} stories")
+                    SignalContribution(
+                        amount=topic_bonus,
+                        reason=f"you tend to like {topic_label} stories",
+                        coefficient=TOPIC_VOTE_WEIGHT,
+                        source=topic_label,
+                        kind="topic",
+                    )
                 )
             elif topic_bonus < 0:
                 contributions.append(
-                    (topic_bonus, f"you tend to dislike {topic_label} stories")
+                    SignalContribution(
+                        amount=topic_bonus,
+                        reason=f"you tend to dislike {topic_label} stories",
+                        coefficient=TOPIC_VOTE_WEIGHT,
+                        source=topic_label,
+                        kind="topic",
+                    )
                 )
 
-    score = sum(contribution for contribution, _ in contributions)
+    score = sum(c.amount for c in contributions)
 
     reasons = [
-        reason
-        for _, reason in sorted(contributions, key=lambda item: item[0], reverse=True)
+        c.reason
+        for c in sorted(contributions, key=lambda c: c.amount, reverse=True)
     ][:MAX_REASONS]
 
-    return score, reasons
+    if detail:
+        return score, contributions
+    else:
+        return score, reasons
 
 
 def rank_articles(
@@ -351,18 +417,21 @@ def rank_articles(
     votes: Iterable[NewsFeedback] = (),
     aggregates: Iterable[NewsFeedback | tuple[str, str | None, str]] | None = None,
     now: datetime | None = None,
-) -> list[tuple[NewsArticle, float, list[str]]]:
+    detail: bool = False,
+) -> list[tuple[NewsArticle, float, list] | tuple[NewsArticle, float, list[SignalContribution]]]:
     """Статьи, отсортированные по релевантности (новые впереди при равенстве).
 
     Чистая функция: все сигналы приходят аргументами, без БД и сети.
     Без голосов результат совпадает с ранжированием только по интересам
     и привычкам. now включает затухание голосов по возрасту.
+    detail=True передаёт в score_article флаг детализации: третий элемент
+    кортежа становится списком SignalContribution вместо list[str].
     """
     weights = category_weight(signals)
     feedback = summarize_feedback(votes, aggregates, now=now)
 
     scored = [
-        (article, *score_article(article, interests, weights, signals, feedback))
+        (article, *score_article(article, interests, weights, signals, feedback, detail=detail))
         for article in articles
     ]
     # score desc, затем seen_at desc

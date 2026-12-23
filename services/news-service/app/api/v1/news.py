@@ -1,6 +1,10 @@
+from typing import Dict
+
 from fastapi import APIRouter, HTTPException, Query, status
 
 from app.api.dependencies import CurrentUserIdDep, SessionDep
+from app.core.config import settings
+from app.schemas.debug import SimulationIn
 from app.schemas.news import (
     FeedbackIn,
     FeedbackOut,
@@ -107,3 +111,59 @@ async def delete_feedback(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(exc),
         ) from exc
+
+
+# ── Personalization Lab: диагностика ───────────────────────────────────────
+# Доступны только при DEBUG=true (защита от использования в проде).
+# Отдают 404 в остальных конфигурациях, чтобы не exposing internals.
+# Добавлены под префиксом /news/debug — нужны явные прокси в api-gateway
+# (общий маска /{path:path} работает без префикса /news и их не покроет).
+
+@router.get("/debug/ranking")
+async def debug_ranking(
+    session: SessionDep,
+    user_id: CurrentUserIdDep,
+    limit: int = Query(DEFAULT_LIMIT, ge=1, le=MAX_LIMIT),
+):
+    """Подробный рейтинг новостей для отладки персонализации."""
+    if not settings.debug:
+        raise HTTPException(status_code=404, detail="Debug endpoint disabled")
+    return await NewsService(session).debug_ranking(user_id=str(user_id), limit=limit)
+
+
+@router.get("/debug/signals")
+async def debug_signals(
+    session: SessionDep,
+    user_id: CurrentUserIdDep,
+):
+    """Пользовательские сигналы: интересы, привычки, обратная связь."""
+    if not settings.debug:
+        raise HTTPException(status_code=404, detail="Debug endpoint disabled")
+    return await NewsService(session).debug_signals(user_id=str(user_id))
+
+
+@router.get("/debug/decay")
+async def debug_decay(
+    session: SessionDep,
+    user_id: CurrentUserIdDep,
+):
+    """История голосов и их затухание."""
+    if not settings.debug:
+        raise HTTPException(status_code=404, detail="Debug endpoint disabled")
+    return await NewsService(session).debug_decay(user_id=str(user_id))
+
+
+@router.post("/debug/simulate")
+async def debug_simulate(
+    session: SessionDep,
+    user_id: CurrentUserIdDep,
+    payload: SimulationIn,
+):
+    """Временная пересчётка: как изменение предпочтений влияет на рейтинг."""
+    if not settings.debug:
+        raise HTTPException(status_code=404, detail="Debug endpoint disabled")
+    return await NewsService(session).simulate_personalization(
+        user_id=str(user_id),
+        toggles=payload.toggles,
+        age_days=payload.age_days,
+    )

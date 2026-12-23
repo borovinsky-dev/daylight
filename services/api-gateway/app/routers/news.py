@@ -25,6 +25,48 @@ async def get_personalization(request: Request):
         f"{settings.news_service_url}/news/personalization",
     )
 
+
+# ── Personalization Lab: debug ──────────────────────────────────────────
+# Явные прокси: общий /{path:path} мапится без префикса /news,
+# поэтому /debug/ranking через него не проходит.
+# news-service отдаёт 404 на эти маршруты, если DEBUG=false.
+
+@router.get("/debug/ranking")
+async def news_debug_ranking(request: Request):
+    """Подробный рейтинг новостей для отладки персонализации."""
+    return await proxy_request(
+        request,
+        f"{settings.news_service_url}/news/debug/ranking",
+    )
+
+
+@router.get("/debug/signals")
+async def news_debug_signals(request: Request):
+    """Пользовательские сигналы: интересы, привычки, обратная связь."""
+    return await proxy_request(
+        request,
+        f"{settings.news_service_url}/news/debug/signals",
+    )
+
+
+@router.get("/debug/decay")
+async def news_debug_decay(request: Request):
+    """История голосов и их затухание."""
+    return await proxy_request(
+        request,
+        f"{settings.news_service_url}/news/debug/decay",
+    )
+
+
+@router.post("/debug/simulate")
+async def news_debug_simulate(request: Request):
+    """Временная пересчётка: как изменение предпочтений влияет на рейтинг."""
+    return await proxy_request(
+        request,
+        f"{settings.news_service_url}/news/debug/simulate",
+    )
+
+
 @router.put("/{article_id}/feedback")
 async def put_feedback(request: Request, article_id: int):
     return await proxy_request(
